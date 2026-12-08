@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'com.a1sc.trainlab'
+ compileSdk 35
+ defaultConfig { applicationId 'com.a1sc.trainlab'; minSdk 29; targetSdk 35; versionCode 10001; versionName '1.0.0-dev.1' }
+ signingConfigs { debug { storeFile file('trainlab-test-debug.jks'); storePassword 'android'; keyAlias 'trainlab-test'; keyPassword 'android' } }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ sourceSets { main { assets.srcDir(layout.buildDirectory.dir('generated/trainlabAssets')) } }
+}
+tasks.register('bundleTrainLab', Sync) {
+ from(rootProject.projectDir.parentFile) {
+  include '*.html', '*.js', '*.png', '*.jpg', '*.webp', '*.wav', '*.webmanifest', 'anatomy/**', 'home-images/**', 'cycle-icons/**', 'swim-icons/**', 'triathlon-icons/**', 'shared/**', 'disciplines/**'
+  exclude 'admin.html', 'registration.html', 'sw.js'
+ }
+ into(layout.buildDirectory.dir('generated/trainlabAssets'))
+}
+tasks.named('preBuild').configure { dependsOn('bundleTrainLab') }
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
