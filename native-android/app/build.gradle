@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.a1sc.trainlab'
  compileSdk 35
- defaultConfig { applicationId 'com.a1sc.trainlab'; minSdk 29; targetSdk 35; versionCode 10001; versionName '1.0.0-dev.1' }
+ defaultConfig { applicationId 'com.a1sc.trainlab'; minSdk 29; targetSdk 35; versionCode 10002; versionName '1.0.0-dev.2' }
  signingConfigs { debug { storeFile file('trainlab-test-debug.jks'); storePassword 'android'; keyAlias 'trainlab-test'; keyPassword 'android' } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  sourceSets { main { assets.srcDir(layout.buildDirectory.dir('generated/trainlabAssets')) } }
@@ -13,6 +13,13 @@ tasks.register('bundleTrainLab', Sync) {
   exclude 'admin.html', 'registration.html', 'sw.js'
  }
  into(layout.buildDirectory.dir('generated/trainlabAssets'))
+ doLast {
+  def page = file("${layout.buildDirectory.get().asFile}/generated/trainlabAssets/index.html")
+  def html = page.getText('UTF-8')
+  def original = 'href="https://jjmadridt.github.io/A1SC-CycleLab-Test/" target="_blank"'
+  if (!html.contains(original) && !html.contains('href="https://jjmadridt.github.io/A1SC-CycleLab-Test/"')) throw new GradleException('MOVE card link not found')
+  page.setText(html.replace(original, 'href="https://jjmadridt.github.io/A1SC-CycleLab-Test/"'), 'UTF-8')
+ }
 }
 tasks.named('preBuild').configure { dependsOn('bundleTrainLab') }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

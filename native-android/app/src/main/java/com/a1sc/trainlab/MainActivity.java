@@ -24,7 +24,7 @@ public final class MainActivity extends Activity {
  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);
  web.setWebViewClient(new WebViewClient(){
  @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){WebResourceResponse result=local(r.getUrl())?loader.shouldInterceptRequest(r.getUrl()):null;return result!=null?result:new WebResourceResponse("text/plain","UTF-8",404,"Blocked",java.util.Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
- @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(local(r.getUrl()))return false;if(r.isForMainFrame())external(r.getUrl());return true;}
+ @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(local(r.getUrl()))return false;if(r.isForMainFrame() && "https://jjmadridt.github.io/A1SC-CycleLab-Test/".equals(r.getUrl().toString())){startActivity(new Intent(MainActivity.this,MoveActivity.class));return true;}if(r.isForMainFrame())external(r.getUrl());return true;}
  });
  web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams params){if(picker!=null)picker.onReceiveValue(null);picker=cb;try{startActivityForResult(params.createIntent(),42);return true;}catch(Exception e){picker=null;cb.onReceiveValue(null);return true;}}});
  if(b==null||web.restoreState(b)==null)web.loadUrl(HOME);
