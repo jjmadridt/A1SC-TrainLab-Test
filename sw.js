@@ -1,14 +1,14 @@
 
-const CACHE = 'trainlab-v3.24-phase3b41-outdoor-ride';
+const CACHE = 'trainlab-v3.24-phase3b42-history-recovery';
 
 const ASSETS = [
   // Match versioned script URLs in index.html for offline startup.
   './disciplines/run.js?v=phase3b25',
   './disciplines/triathlon.js?v=phase3b25',
   './swim-ui.js?v=phase3b17',
-  './app.js?v=phase3b41-outdoor-ride',
+  './app.js?v=phase3b42-history-recovery',
   './cycle-ui.js?v=phase3b25',
-  './unified-history.js?v=phase3b41-outdoor-ride',
+  './unified-history.js?v=phase3b42-history-recovery',
   './workout-timer.js?v=20261111timer17v',
   './screen-awake.js?v=20261111wake17v',
   './ble-heart-rate.js?v=20261111ble17y',

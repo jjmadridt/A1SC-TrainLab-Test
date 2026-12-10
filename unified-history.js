@@ -174,11 +174,32 @@ function deleteEmptySession(x){
  localStorage.setItem(key,JSON.stringify(next));
  window.TrainLabHistoryReloadTotal(next);
 }
+function restoreBike(x,minutes,distance,unit){
+ if(x.source!=='total'||!Number.isFinite(minutes)||minutes<=0||!['mi','km'].includes(unit)||(distance!==null&&(!Number.isFinite(distance)||distance<0)))throw Error('invalid');
+ const key=SOURCES.total,raw=localStorage.getItem(key),db=strictRead(raw,{});
+ if(raw!==x.snapshot||!Array.isArray(db.completed)||!Array.isArray(db.logs)||JSON.stringify(db.completed[x.index])!==JSON.stringify(x.raw))throw Error('stale');
+ const c=db.completed[x.index],d=safeDate(c.finishedAt);
+ if(!d||db.logs.some(r=>r&&str(r.day)===str(c.day)&&str(r.session)===str(c.session)))throw Error('not empty');
+ const record={date:d.toISOString().slice(0,10),timestamp:d.getTime(),day:c.day,session:c.session,name:'Stationary bike',equipment:'Indoor spin bike',unit:'minutes',weight:0,count:minutes,bikeDistanceKm:distance===null?null:distance*(unit==='mi'?1.609344:1),bikeRpe:null,bikeType:null,historyCorrected:true};
+ const next={...db,logs:[...db.logs,record]};
+ localStorage.setItem(key,JSON.stringify(next));window.TrainLabHistoryReloadTotal(next);
+}
 function emptySessionControl(x,refresh){
  const row=document.createElement('div');row.className='uh-empty-session';row.style.cssText='display:grid;gap:8px;margin:8px 0';
  const b=document.createElement('button');b.type='button';b.textContent=tr('Delete empty session','Eliminar sesión vacía');b.style.cssText='min-height:44px;color:#ff92a9';
  const msg=document.createElement('p');msg.setAttribute('role','status');msg.style.margin='0';
  b.onclick=async()=>{b.disabled=true;try{if(await window.TrainLabConfirmDelete(tr('Permanently delete this empty session? No exercise records will be deleted.','¿Eliminar permanentemente esta sesión vacía? No se eliminarán registros de ejercicios.'))){deleteEmptySession(x);refresh();}}catch(e){msg.textContent=tr('No change saved. Reopen History and try again.','No se guardó el cambio. Abre Historial de nuevo e inténtalo.');}finally{b.disabled=false;}};
+ if(x.source==='total'){
+ const restore=document.createElement('button');restore.type='button';restore.textContent=tr('Restore stationary bike activity','Restaurar actividad de bicicleta estática');
+ restore.onclick=()=>{try{
+ const m=prompt(tr('Original duration in minutes','Duración original en minutos'),'');if(m===null)return;
+ const u=prompt(tr('Distance unit: mi or km','Unidad de distancia: mi o km'),'mi');if(u===null)return;
+ const v=prompt(tr('Original distance (leave blank if unknown)','Distancia original (deja vacío si no la recuerdas)'),'');if(v===null)return;
+ if(!confirm(tr('Restore this activity to the original session date?','¿Restaurar esta actividad en la fecha original?')))return;
+ restoreBike(x,Number(m),v.trim()===''?null:Number(v),u.trim().toLowerCase());refresh();
+ }catch(e){msg.textContent=tr('No change saved. Check the values or reopen History.','No se guardó el cambio. Revisa los valores o abre Historial de nuevo.');}};
+ row.append(restore);
+ }
  row.append(b,msg);return row;
 }
 

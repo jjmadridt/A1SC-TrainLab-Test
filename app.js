@@ -446,6 +446,7 @@ function workout(){
  document.querySelectorAll('[data-target]').forEach(b=>b.onchange=()=>{db.setTargets[day+'|'+PROGRAM[day].ex[Number(b.dataset.target)][0]]=Number(b.value);save();render()});
  if($('start-time'))$('start-time').onchange=e=>{if(e.target.value){db.started[startKey(day,n)]=new Date(e.target.value).toISOString();save()}};
  if($('finish'))$('finish').onclick=()=>{
+ if(!db.logs.some(x=>x.day===day&&String(x.session)===String(n))&&!confirm(tr('No activities have been logged. Finish an empty session anyway? To save spinning or other activities, press Log activity first.','No hay actividades registradas. ¿Finalizar una sesión vacía? Para guardar spinning u otras actividades, pulsa Registrar actividad primero.')))return;
  db.completed.push({day,session:n,finishedAt:new Date().toISOString(),startedAt:getStart(day,n)});
  db.session[day]=n+1;
  if(!window.TrainLabUnified?.active)day=EN[(EN.indexOf(day)+1)%7];
