@@ -174,32 +174,29 @@ function deleteEmptySession(x){
  localStorage.setItem(key,JSON.stringify(next));
  window.TrainLabHistoryReloadTotal(next);
 }
-function restoreBike(x,minutes,distance,unit){
- if(x.source!=='total'||!Number.isFinite(minutes)||minutes<=0||!['mi','km'].includes(unit)||(distance!==null&&(!Number.isFinite(distance)||distance<0)))throw Error('invalid');
+function addHistoricalEntry(x,record){
  const key=SOURCES.total,raw=localStorage.getItem(key),db=strictRead(raw,{});
  if(raw!==x.snapshot||!Array.isArray(db.completed)||!Array.isArray(db.logs)||JSON.stringify(db.completed[x.index])!==JSON.stringify(x.raw))throw Error('stale');
- const c=db.completed[x.index],d=safeDate(c.finishedAt);
- if(!d||db.logs.some(r=>r&&str(r.day)===str(c.day)&&str(r.session)===str(c.session)))throw Error('not empty');
- const record={date:d.toISOString().slice(0,10),timestamp:d.getTime(),day:c.day,session:c.session,name:'Stationary bike',equipment:'Indoor spin bike',unit:'minutes',weight:0,count:minutes,bikeDistanceKm:distance===null?null:distance*(unit==='mi'?1.609344:1),bikeRpe:null,bikeType:null,historyCorrected:true};
- const next={...db,logs:[...db.logs,record]};
+ const c=db.completed[x.index],d=safeDate(c.finishedAt);if(!d)throw Error('invalid');
+ const next={...db,logs:[...db.logs,{...record,date:d.toISOString().slice(0,10),day:c.day,session:c.session,historyCorrected:true}]};
  localStorage.setItem(key,JSON.stringify(next));window.TrainLabHistoryReloadTotal(next);
+}
+function addEntryControl(x,refresh){
+ const form=document.createElement('form');form.style.cssText='display:grid;gap:8px;margin:12px 0';
+ const catalog=window.TrainLabHistoryCatalog();const select=document.createElement('select');
+ for(const e of catalog){const o=document.createElement('option');o.value=e[0];o.textContent=e[3];select.append(o);}
+ const label=document.createElement('label');label.textContent=tr('Add missing exercise','Añadir ejercicio faltante');label.append(select);form.append(label);
+ const fields=document.createElement('div');fields.style.cssText='display:grid;gap:8px';form.append(fields);
+ let inputs={};const field=(key,label,min,required=true)=>{const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='number';i.step='any';i.min=String(min);i.required=required;l.append(i);fields.append(l);inputs[key]=i;};
+ function rebuild(){fields.replaceChildren();inputs={};const e=catalog.find(e=>e[0]===select.value),cardio=e[2]==='minutes';field('count',cardio?tr('Duration (minutes)','Duración (minutos)'):e[2].includes('seconds')?tr('Seconds','Segundos'):tr('Repetitions','Repeticiones'),0.01);if(e[0]!=='Side plank')field('weight',cardio?tr('Distance (km)','Distancia (km)'):tr('Weight (lb; 0 for bodyweight)','Peso (lb; 0 para peso corporal)'),0,e[0]!=='Stationary bike'&&e[0]!=='Elliptical warm-up');if(e[0]==='Outdoor ride')field('elevation',tr('Elevation gain (m, optional)','Desnivel (m, opcional)'),0,false);}
+ select.onchange=rebuild;rebuild();const save=document.createElement('button');save.type='submit';save.textContent=tr('Save entry','Guardar registro');form.append(save);const msg=document.createElement('small');msg.setAttribute('role','status');form.append(msg);
+ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const def=catalog.find(e=>e[0]===select.value),[name,equipment,unit]=def,count=Number(inputs.count.value),weight=Number(inputs.weight?.value||0);if(!Number.isFinite(count)||count<=0||!Number.isFinite(weight)||weight<0||(unit!=='minutes'&&!Number.isInteger(count))||(name==='Outdoor ride'&&weight<=0)){msg.textContent=tr('Check values.','Revisa los valores.');return;}const record={name,equipment,unit,count,weight:name==='Stationary bike'?0:weight};if(name==='Stationary bike')Object.assign(record,{bikeDistanceKm:inputs.weight.value===''?null:weight,bikeRpe:null,bikeType:null});if(name==='Outdoor ride'){record.averageSpeedKmh=weight/(count/60);record.rideSpeedManual=false;if(inputs.elevation.value!=='')record.elevationGainM=Number(inputs.elevation.value);}if(!confirm(tr('Add this entry to the original session?','¿Añadir este registro a la sesión original?')))return;try{addHistoricalEntry(x,record);refresh();}catch(e){msg.textContent=tr('No change saved. Reopen History.','No se guardó el cambio. Abre Historial de nuevo.');}};return form;
 }
 function emptySessionControl(x,refresh){
  const row=document.createElement('div');row.className='uh-empty-session';row.style.cssText='display:grid;gap:8px;margin:8px 0';
  const b=document.createElement('button');b.type='button';b.textContent=tr('Delete empty session','Eliminar sesión vacía');b.style.cssText='min-height:44px;color:#ff92a9';
  const msg=document.createElement('p');msg.setAttribute('role','status');msg.style.margin='0';
  b.onclick=async()=>{b.disabled=true;try{if(await window.TrainLabConfirmDelete(tr('Permanently delete this empty session? No exercise records will be deleted.','¿Eliminar permanentemente esta sesión vacía? No se eliminarán registros de ejercicios.'))){deleteEmptySession(x);refresh();}}catch(e){msg.textContent=tr('No change saved. Reopen History and try again.','No se guardó el cambio. Abre Historial de nuevo e inténtalo.');}finally{b.disabled=false;}};
- if(x.source==='total'){
- const restore=document.createElement('button');restore.type='button';restore.textContent=tr('Restore stationary bike activity','Restaurar actividad de bicicleta estática');
- restore.onclick=()=>{try{
- const m=prompt(tr('Original duration in minutes','Duración original en minutos'),'');if(m===null)return;
- const u=prompt(tr('Distance unit: mi or km','Unidad de distancia: mi o km'),'mi');if(u===null)return;
- const v=prompt(tr('Original distance (leave blank if unknown)','Distancia original (deja vacío si no la recuerdas)'),'');if(v===null)return;
- if(!confirm(tr('Restore this activity to the original session date?','¿Restaurar esta actividad en la fecha original?')))return;
- restoreBike(x,Number(m),v.trim()===''?null:Number(v),u.trim().toLowerCase());refresh();
- }catch(e){msg.textContent=tr('No change saved. Check the values or reopen History.','No se guardó el cambio. Revisa los valores o abre Historial de nuevo.');}};
- row.append(restore);
- }
  row.append(b,msg);return row;
 }
 
@@ -208,7 +205,7 @@ function getRecords(){
  const tb=read(SOURCES.total,{}),logs=array(tb?.logs),done=array(tb?.completed),groups=new Map();
  for(const [index,x] of logs.entries()){if(!x||typeof x!=='object')continue;const key=str(x.day)+'|'+str(x.session);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({raw:x,index});}
  const completedKeys=new Set();
- for(const [index,c] of done.entries()){if(!c||typeof c!=='object')continue;const key=str(c.day)+'|'+str(c.session);completedKeys.add(key);const sets=groups.get(key)||[];const d=dateOf(c.finishedAt,sets[sets.length-1]?.raw.timestamp||sets[sets.length-1]?.raw.date);if(!d)continue;records.push({discipline:'total',date:d,name:tr('Total Body — '+str(c.day),'Cuerpo completo — '+weekdayLabel(c.day)),summary:tr('Completed session','Sesión finalizada')+' · '+sets.length+' '+tr('entries','registros'),details:[],manage:sets.map(s=>ref("total",s.index,s.raw,totalDetail(s.raw,tb))),weightMoved:weightMoved(sets.map(s=>s.raw).filter(x=>!x.excludedFromProgress),tb),sourceSessionKey:key,emptySession:sets.length===0&&Array.isArray(tb.logs)?ref("total",index,c):null,note:''});}
+ for(const [index,c] of done.entries()){if(!c||typeof c!=='object')continue;const key=str(c.day)+'|'+str(c.session);completedKeys.add(key);const sets=groups.get(key)||[];const d=dateOf(c.finishedAt,sets[sets.length-1]?.raw.timestamp||sets[sets.length-1]?.raw.date);if(!d)continue;records.push({discipline:'total',date:d,name:tr('Total Body — '+str(c.day),'Cuerpo completo — '+weekdayLabel(c.day)),summary:tr('Completed session','Sesión finalizada')+' · '+sets.length+' '+tr('entries','registros'),details:[],manage:sets.map(s=>ref("total",s.index,s.raw,totalDetail(s.raw,tb))),weightMoved:weightMoved(sets.map(s=>s.raw).filter(x=>!x.excludedFromProgress),tb),sourceSessionKey:key,sessionRef:ref("total",index,c),emptySession:sets.length===0&&Array.isArray(tb.logs)?ref("total",index,c):null,note:''});}
  for(const [key,sets] of groups){if(completedKeys.has(key)||!sets.length)continue;const d=dateOf(sets[sets.length-1].raw.timestamp,sets[sets.length-1].raw.date);if(!d)continue;records.push({discipline:'total',date:d,name:tr('Total Body — '+str(sets[0].raw.day),'Cuerpo completo — '+weekdayLabel(sets[0].raw.day)),summary:tr('Logged workout','Entrenamiento registrado')+' · '+sets.length+' '+tr('entries','registros'),details:[],manage:sets.map(s=>ref("total",s.index,s.raw,totalDetail(s.raw,tb))),weightMoved:weightMoved(sets.map(s=>s.raw).filter(x=>!x.excludedFromProgress),tb),sourceSessionKey:key,note:''});}
  for(const [index,r] of array(read(SOURCES.cycle,[])).entries()){if(!r||typeof r!=='object')continue;const d=dateOf(r.date);if(!d)continue;records.push({discipline:'cycle',manage:[ref('cycle',index,r)],date:d,name:str(r.workoutName||r.workoutId||'Cycle'),summary:[formatDuration(r.actualSeconds??(Number(r.actualMinutes)*60)),r.rpe?'RPE '+r.rpe:'',r.completion==='complete'?tr('Complete','Completo'):r.completion==='partial'?tr('Partial','Parcial'):''].filter(Boolean).join(' · '),details:[r.mode?tr('Mode: ','Modo: ')+str(r.mode):'',r.plannedMinutes!=null?tr('Planned: ','Planeado: ')+str(r.plannedMinutes)+' min':''].filter(Boolean),note:str(r.notes)});}
  for(const [index,r] of array(read(SOURCES.run,[])).entries()){if(!r||typeof r!=='object')continue;const d=dateOf(r.timestamp);if(!d)continue;const fields=r.data&&typeof r.data==='object'?Object.entries(r.data).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+str(v)):[];records.push({discipline:'run',manage:[ref('run',index,r)],date:d,name:str(r.exercise||'Run'),summary:[formatDuration(r.durationSeconds),r.distance?str(r.distance)+' '+str(r.unit):'',str(r.pace)].filter(Boolean).join(' · '),details:fields,note:'',hrStart:!r.historyCorrected&&Number(r.durationSeconds)>0?d.getTime()-Number(r.durationSeconds)*1000:undefined,hrEnd:!r.historyCorrected&&Number(r.durationSeconds)>0?d.getTime():undefined});}
@@ -245,7 +242,7 @@ function mount(){const host=document.getElementById('athlete-profile-content');i
  weight.append(strong,small);body.append(weight);
  }
  const refresh=()=>{render();const progress=document.getElementById("profile-progress");if(progress&&typeof window.TrainLabRefreshHistoryProgress==="function")window.TrainLabRefreshHistoryProgress(progress);};
- if(r.manage?.length)for(const item of r.manage)body.append(manageRow(item,refresh));
+ if(r.manage?.length||r.sessionRef){const editor=document.createElement('details');const title=document.createElement('summary');title.textContent=tr('Edit session','Editar sesión');editor.append(title);for(const item of r.manage||[])editor.append(manageRow(item,refresh));if(r.sessionRef)editor.append(addEntryControl(r.sessionRef,refresh));body.append(editor);}
  if(r.emptySession)body.append(emptySessionControl(r.emptySession,refresh));
  const hrResult=hrForRecord(r);if(hrResult.lines.length||hrResult.note){const heading=document.createElement('h4');heading.textContent=tr('Heart rate (journal)','Frecuencia cardíaca (registro)');body.append(heading);const hrList=document.createElement('ul');for(const line of hrResult.lines){const li=document.createElement('li');li.textContent=line;hrList.append(li);}body.append(hrList);const caveat=document.createElement('small');caveat.textContent=hrResult.note;body.append(caveat);}if(r.note){const p=document.createElement('p');p.textContent=tr('Notes: ','Notas: ')+r.note;body.append(p);}if(!body.childNodes.length)body.textContent=tr('No additional details saved.','No se guardaron más detalles.');if(r.discipline==='total'&&r.sourceSessionKey&&r.manage?.some(x=>!excluded(x))){const use=document.createElement('button');use.type='button';use.className='primary full';use.textContent=tr('Use as new plan','Usar como plan nuevo');use.onclick=()=>{if(typeof window.TrainLabOpenTotalBodyHistoryPicker==='function')window.TrainLabOpenTotalBodyHistoryPicker(r.sourceSessionKey);};body.append(use);}details.append(body);list.append(details);}}
  render();}

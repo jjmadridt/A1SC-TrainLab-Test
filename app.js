@@ -9,7 +9,7 @@ function render(){document.getElementById('tabs').innerHTML=['Workout'].map(t=>`
 function workout(){let p=PROGRAM[day];app.innerHTML=`${bodyAreaPicker()}<div class="days">${Object.keys(PROGRAM).map(d=>`<button class="${day===d?'active':''}" data-day="${d}">${d.slice(0,3)}</button>`).join('')}</div><div class="row"><div><h2>${p.title}</h2><small>${day} • Session ${session(day)}</small></div><span class="pill">${p.ex.length} exercises</span></div>${p.ex.length?p.ex.map((e,i)=>exercise(e,i)).join(''):'<div class="card">Recovery day. Walking or mobility is optional.</div>'}${p.ex.length?'<button class="full" id="finish">Finish session / start next</button>':''}`;document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=b.dataset.day;selectedBodyAreas=[];render()});
  document.querySelectorAll('[data-weekly-exercise]').forEach(el=>el.onchange=()=>toggleWeeklyExercise(el.dataset.weeklyExercise));document.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>logExercise(Number(b.dataset.log)));if($('finish'))$('finish').onclick=()=>{if(confirm('Start a new session for '+day+'?')){db.session[day]=session(day)+1;save();render()}}}
 function exercise(e,i){let [name,equipment,unit,sets,min,max]=e;let past=relevant(day,name),today=current(day,name),last=past.length?past[past.length-1]:null;let advice=!last?'Establish a comfortable baseline with controlled form.':last.rir>=2&&last.count>=max?'At the top of the rep range: if all sets were controlled, consider 2–5% more load next session.':last.count<min?'Below target: maintain or reduce resistance and prioritize form.':'Keep the same load and work toward the top of the range.';let cardio=unit==='minutes';return `<section class="card exercise"><div class="row"><div><h3>${i+1}. ${esc(name)}</h3><small>${esc(equipment)}</small><div><span class="pill">${sets} × ${min}${max!==min?'–'+max:''} ${unit}</span></div></div><span class="pill">${today.length}/${sets} logged</span></div><div class="grid" style="margin-top:12px"><div><label>${cardio?'Distance (km, optional)':'Weight (lb; 0 for bodyweight)'}</label><input id="weight-${i}" ${ride?`data-ride-input="${i}"`:``} type="number" step="0.5" min="0" placeholder="0" value="${last?last.weight:''}"></div><div><label>${cardio?'Minutes':unit}</label><input id="count-${i}" data-reps="${i}" type="number" min="0.01" step="0.01" value="${bike?(pendingBikeTimer&&pendingBikeTimer.day===day&&pendingBikeTimer.session===session(day)?(pendingBikeTimer.seconds/60).toFixed(2):''):(db.repDefaults[name]??(last?last.count:min))}"></div></div>${!cardio?`<label style="margin-top:9px">Reps left in reserve (RIR)</label><select id="rir-${i}"><option value="3">3+ reps</option><option value="2" selected>2 reps</option><option value="1">1 rep</option><option value="0">0 reps</option></select>`:''}<button class="primary full log-activity" data-log="${i}">+ Log ${cardio?'activity':'set'}</button>${today.length?`<div class="history success">${today.map(x=>`✓ ${x.weight} ${cardio?'km':'lb'} × ${x.count} ${unit}`).join('<br>')}</div>`:''}<div class="notice"><small>Progression coach</small><div>${advice}</div></div></section>`}
-function logExercise(i){let e=PROGRAM[day].ex[i],weight=Number($('weight-'+i).value||0),count=Number($('count-'+i).value),rir=$('rir-'+i)?Number($('rir-'+i).value):null;if(!Number.isFinite(weight)||weight<0||!Number.isFinite(count)||count<=0){alert('Enter valid values.');return}db.logs.push({date:new Date().toISOString().slice(0,10),timestamp:Date.now(),day,session:session(day),name:e[0],equipment:e[1],unit:e[2],weight,count,rir});save();render()}
+function logExercise(i,buildOnly=false){let e=PROGRAM[day].ex[i],weight=Number($('weight-'+i).value||0),count=Number($('count-'+i).value),rir=$('rir-'+i)?Number($('rir-'+i).value):null;if(!Number.isFinite(weight)||weight<0||!Number.isFinite(count)||count<=0){alert('Enter valid values.');return}db.logs.push({date:new Date().toISOString().slice(0,10),timestamp:Date.now(),day,session:session(day),name:e[0],equipment:e[1],unit:e[2],weight,count,rir});save();render()}
 function progress(){let exercises=[...new Set(db.logs.filter(x=>!x.excludedFromProgress).map(x=>x.name))];app.innerHTML=`<h2>Progress</h2><div class="grid"><div class="card"><small>Logged sets</small><div class="stat">${db.logs.filter(x=>!x.excludedFromProgress).length}</div></div><div class="card"><small>Sessions</small><div class="stat">${new Set(db.logs.map(x=>x.day+'-'+x.session)).size}</div></div></div>${exercises.length?`<label>Exercise history</label><select id="history-select">${exercises.map(x=>`<option>${esc(x)}</option>`).join('')}</select><div class="card" id="history"></div>`:'<div class="card">Log your first workout to see progression.</div>'}`;if($('history-select')){$('history-select').onchange=renderHistory;renderHistory()}}
 function setRef(code){
  const [i,j]=String(code).split(':').map(Number);
@@ -426,8 +426,9 @@ function workout(){
      if(override!=null&&override!=='')$('ride-override-'+i).value=String(distanceShown(distanceKm(Number(override),prev),next));
      $('ride-rpe-'+i).value=rpe??'';updateRideSpeed(i);
    }
+   if(activityDrafts.has(activityDraftKey(i)))$('weight-'+i)?.dispatchEvent(new Event('input'));
  });
- document.querySelectorAll('[data-bike-unit]').forEach(el=>el.onchange=()=>{const i=Number(el.dataset.bikeUnit),f=$('bike-distance-'+i),prev=distanceUnit('Stationary bike');if(f.value!==''&&Number.isFinite(Number(f.value)))f.value=String(distanceShown(distanceKm(Number(f.value),prev),el.value));db.distanceUnits['Stationary bike']=el.value;save();});
+ document.querySelectorAll('[data-bike-unit]').forEach(el=>el.onchange=()=>{const i=Number(el.dataset.bikeUnit),f=$('bike-distance-'+i),prev=distanceUnit('Stationary bike');if(f.value!==''&&Number.isFinite(Number(f.value)))f.value=String(distanceShown(distanceKm(Number(f.value),prev),el.value));db.distanceUnits['Stationary bike']=el.value;save();if(activityDrafts.has(activityDraftKey(i)))f.dispatchEvent(new Event('input'));});
  document.querySelectorAll('[data-ride-input]').forEach(el=>el.addEventListener('input',()=>updateRideSpeed(Number(el.dataset.rideInput))));
  document.querySelectorAll('[data-reps]').forEach(el=>el.onchange=()=>{
    const i=Number(el.dataset.reps),name=PROGRAM[day].ex[i][0],v=Number(el.value);
@@ -439,26 +440,58 @@ function workout(){
    const currentValue=field?field.value:'';
    db.exerciseUnits[name]=next;save();render();
    if(currentValue!==''&&$('weight-'+i))$('weight-'+i).value=String(toDisplay(toLbs(Number(currentValue),prev),next));
+   if(activityDrafts.has(activityDraftKey(i)))$('weight-'+i)?.dispatchEvent(new Event('input'));
  });
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSet(b.dataset.edit));
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteSet(b.dataset.delete));
  document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>undoSet(Number(b.dataset.undo)));
  document.querySelectorAll('[data-target]').forEach(b=>b.onchange=()=>{db.setTargets[day+'|'+PROGRAM[day].ex[Number(b.dataset.target)][0]]=Number(b.value);save();render()});
  if($('start-time'))$('start-time').onchange=e=>{if(e.target.value){db.started[startKey(day,n)]=new Date(e.target.value).toISOString();save()}};
+ bindActivityDrafts();
  if($('finish'))$('finish').onclick=()=>{
- if(!db.logs.some(x=>x.day===day&&String(x.session)===String(n))&&!confirm(tr('No activities have been logged. Finish an empty session anyway? To save spinning or other activities, press Log activity first.','No hay actividades registradas. ¿Finalizar una sesión vacía? Para guardar spinning u otras actividades, pulsa Registrar actividad primero.')))return;
- db.completed.push({day,session:n,finishedAt:new Date().toISOString(),startedAt:getStart(day,n)});
- db.session[day]=n+1;
+ const pending=[];
+ for(let i=0;i<p.ex.length;i++){
+   const key=activityDraftKey(i),draft=activityDrafts.get(key);
+   if(!draft)continue;
+   const record=logExercise(i,true);if(!record)return;
+   pending.push({key,record});
+ }
+ const logs=[...db.logs,...pending.map(x=>x.record)];
+ if(!logs.some(x=>x.day===day&&String(x.session)===String(n)&&Number(x.count)>0)){
+   alert(tr('No activity recorded. Enter and log an activity before finishing.','No hay actividad registrada. Ingresa y registra una actividad antes de finalizar.'));return;
+ }
+ const now=new Date().toISOString(),started={...db.started};
+ if(!started[startKey(day,n)])started[startKey(day,n)]=now;
+ const next={...db,logs,started,completed:[...db.completed,{day,session:n,finishedAt:now,startedAt:started[startKey(day,n)]}],session:{...db.session,[day]:n+1}};
+ if(!commitActivityDB(next))return;
+ for(const x of pending)activityDrafts.delete(x.key);
+ pendingBikeTimer=null;
  if(!window.TrainLabUnified?.active)day=EN[(EN.indexOf(day)+1)%7];
- tbExpandedExercise=null;save();render();window.scrollTo({top:0,behavior:'instant'});
+ tbExpandedExercise=null;render();window.scrollTo({top:0,behavior:'instant'});
  };
 }
+// Only athlete-edited fields count as pending entries; prefilled targets never do.
+const activityDrafts=new Map();
+function activityDraftKey(i){return JSON.stringify([day,session(day),PROGRAM[day].ex[i][0]]);}
+function activityFields(i){return Array.from(document.querySelectorAll(`#tb-details-${i} input, #tb-details-${i} select`)).filter(el=>el.id&&!el.readOnly&&!el.disabled&&/^(weight|count|bike-hours|bike-distance|bike-type|bike-rpe|ride-hours|ride-minutes|ride-elevation|ride-override|ride-rpe)-/.test(el.id));}
+function bindActivityDrafts(){
+ PROGRAM[day].ex.forEach((e,i)=>{
+   const key=activityDraftKey(i),fields=activityFields(i),draft=activityDrafts.get(key);
+   if(draft)for(const el of fields){const k=el.id.replace(/-\d+$/,'');if(k in draft)el.value=draft[k];}
+   if(e[0]==='Outdoor ride')updateRideSpeed(i);
+   const capture=()=>{activityDrafts.set(key,Object.fromEntries(fields.map(el=>[el.id.replace(/-\d+$/,''),el.value])));};
+   for(const el of fields){el.addEventListener('input',capture);el.addEventListener('change',capture);}
+   if(e[0]==='Stationary bike'&&pendingBikeTimer?.day===day&&pendingBikeTimer.session===session(day)&&!draft)capture();
+ });
+}
+function commitActivityDB(next){try{localStorage.setItem(KEY,JSON.stringify(next));}catch(e){alert(tr('Storage unavailable. Your session is still open. Try again or export a backup.','Almacenamiento no disponible. Tu sesión sigue abierta. Intenta de nuevo o exporta una copia.'));return false;}db=next;return true;}
 // Timer results remain pending until the athlete explicitly logs the activity.
 let pendingBikeTimer=null;
 document.addEventListener('trainlab:timer-finished',event=>{
  const detail=event.detail||{};
  if(detail.origin!=='bike'||!Number.isFinite(detail.elapsedSeconds)||detail.elapsedSeconds<=0)return;
  pendingBikeTimer={seconds:detail.elapsedSeconds,day,session:session(day)};
+ const i=PROGRAM[day].ex.findIndex(e=>e[0]==='Stationary bike');if(i>=0){const draft=activityDrafts.get(activityDraftKey(i));if(draft){draft.count=(detail.elapsedSeconds/60).toFixed(2);draft['bike-hours']='';}}
  if(typeof render==='function')render();
 });
 const bikeTypes=[['spinning','Spinning','Spinning'],['endurance','Endurance','Resistencia aeróbica'],['intervals','Intervals','Intervalos'],['power','Power / Resistance','Potencia / Resistencia'],['recovery','Recovery','Recuperación'],['mixed','Mixed','Mixto']];
@@ -491,8 +524,9 @@ function exercise(e,i,locked){
  ${today.length?`<div class="set-list" aria-label="${tr('Recorded sets','Series registradas')}">${today.map((x,j)=>`<div class="set-row"><span class="set-text"><b>${elliptical||ride?tr('Activity','Actividad'):tr('Set','Serie')} ${j+1}</b> · ${bike?`${esc(bikeSummary(x,distUnit))}`:ride?`${distanceShown(x.weight,distUnit)} ${distUnit} · ${Math.floor(x.count/60)}h ${Math.round(x.count%60)}m${x.elevationGainM!=null?' · ↑'+Number((distUnit==='mi'?x.elevationGainM/0.3048:x.elevationGainM).toFixed(distUnit==='mi'?0:1))+' '+(distUnit==='mi'?'ft':'m'):''}${x.averageSpeedKmh!=null?' · '+Number((distUnit==='mi'?x.averageSpeedKmh/1.609344:x.averageSpeedKmh).toFixed(1))+' '+(distUnit==='mi'?'mph':'km/h'):''}${x.rideRpe!=null?' · RPE '+x.rideRpe+'/10':''}`:`${cardio?distanceShown(x.weight,distUnit):toDisplay(x.weight,exUnit)} ${cardio?distUnit:exUnit} × ${x.count} ${esc(unit)}`}</span>${!locked?`<button class="set-edit" data-edit="${i}:${j}" aria-label="${tr('Edit set','Editar serie')} ${j+1}">✎</button><button class="set-delete" data-delete="${i}:${j}" aria-label="${tr('Delete set','Eliminar serie')} ${j+1}">✕</button>`:''}</div>`).join('')}</div>`:''}
  ${!locked&&lastSetAction&&lastSetAction.day===day&&lastSetAction.session===session(day)&&lastSetAction.name===name?`<button class="undo-set" data-undo="${i}">${tr('Undo last set change','Deshacer último cambio')}</button>`:''}</div></section>`;
 }
-function logExercise(i){
+function logExercise(i,buildOnly=false){
  const e=PROGRAM[day].ex[i],n=session(day);
+ if(activityFields(i).some(el=>el.validity?.badInput))return alert(tr('Enter valid values.','Ingresa valores válidos.'));
  if(completed(day,n))return alert(tr('Session locked.','Sesión bloqueada.'));
  if(e[0]!=='Stationary bike'&&e[0]!=='Elliptical warm-up'&&e[0]!=='Outdoor ride'&&current(day,e[0]).length>=target(day,e[0]))return alert(tr('Planned sets reached.','Series planeadas completas.'));
  const ride=e[0]==='Outdoor ride',bike=e[0]==='Stationary bike';
@@ -511,13 +545,15 @@ function logExercise(i){
  const speed=ride&&count>0?(override!==null?distanceKm(override,distanceUnit(e[0])):distanceKm(raw,distanceUnit(e[0]))/(count/60)):null;
  if(ride&&($('weight-'+i).value.trim()===''||raw<=0||(override!==null&&(!Number.isFinite(override)||override<=0))||(rr!==null&&(!Number.isInteger(rr)||rr<1||rr>10))))return alert(tr('Enter valid ride distance and details.','Ingresa distancia y detalles válidos.'));
  if(ride&&((elev!==null&&(!Number.isFinite(elev)||elev<0))))return alert(tr('Enter valid ride details.','Ingresa detalles válidos de la rodada.'));
- if(!db.started[startKey(day,n)])db.started[startKey(day,n)]=new Date().toISOString();
  const record={date:new Date().toISOString().slice(0,10),timestamp:Date.now(),day,session:n,name:e[0],equipment:e[1],unit:e[2],weight:bike?0:e[2]==='minutes'?distanceKm(raw,distanceUnit(e[0])):toLbs(raw,exerciseUnit(e[0])),count,...(bike?{bikeDistanceKm:bd===null?null:distanceKm(bd,distanceUnit(e[0])),bikeRpe:br,bikeType:bt||null}:{}),...(ride?{...(elev!==null?{elevationGainM:elev*(distanceUnit(e[0])==='mi'?0.3048:1)}:{}),...(speed!==null&&Number.isFinite(speed)?{averageSpeedKmh:speed,rideSpeedManual:override!==null,rideRpe:rr}:{})}:{}),...(bike&&pendingBikeTimer&&pendingBikeTimer.day===day&&pendingBikeTimer.session===n&&Math.abs(count-pendingBikeTimer.seconds/60)<0.02?{timerRecordedSeconds:pendingBikeTimer.seconds}:{})};
- db.logs.push(record);
+ if(buildOnly)return record;
+ const started={...db.started};if(!started[startKey(day,n)])started[startKey(day,n)]=new Date().toISOString();
+ const repDefaults={...db.repDefaults};if(!bike&&!ride)repDefaults[e[0]]=count;
+ if(!commitActivityDB({...db,started,repDefaults,logs:[...db.logs,record]}))return;
+ activityDrafts.delete(activityDraftKey(i));
  if(bike)pendingBikeTimer=null;
- if(!bike&&!ride)db.repDefaults[e[0]]=count;
  lastSetAction={type:'add',record,day,session:n,name:e[0]};
- save();render();
+ render();
 }
 function setRef(code){
  const [i,j]=String(code).split(':').map(Number);
@@ -677,3 +713,5 @@ function renderAthleteProfile(){
 
 window.TrainLabHistoryReloadTotal=function(next){db.logs=next.logs;db.completed=next.completed;lastSetAction=null;};
 window.TrainLabRefreshHistoryProgress=function(target){progress(target);};
+
+window.TrainLabHistoryCatalog=()=>BASE_EXERCISES.map(e=>[e[0],e[1],e[2],exerciseName(e[0])]);
