@@ -272,14 +272,17 @@ function openTotalBodyHistoryPicker(selectedKey){
   const names=[...new Set(x.sets.map(z=>z.name))].filter(n=>BASE_BY_NAME.has(n));if(!names.length)return;
   if(mode.value==='replace'&&!confirm(tr('Replace the saved exercises for '+d+'? Logged workout history will not be deleted.','¿Reemplazar los ejercicios guardados para '+d+'? El historial registrado no se borrará.')))return;
   const existing=mode.value==='replace'?[]:db.weeklyProgram[d]||[];
-  db.weeklyProgram[d]=[...new Set([...existing,...names])];
+  const next=[...new Set([...existing,...names])];
+  const candidate={...db,weeklyProgram:{...db.weeklyProgram,[d]:next},dayTypes:{...db.dayTypes,[d]:'training'},setTargets:{...db.setTargets},repDefaults:{...db.repDefaults}};
   for(const name of names){const rows=x.sets.filter(z=>z.name===name),base=BASE_BY_NAME.get(name);
-   if(base[2]!=='minutes'){db.setTargets[d+'|'+name]=Math.min(15,Math.max(1,rows.length));
+   if(base[2]!=='minutes'){candidate.setTargets[d+'|'+name]=Math.min(15,Math.max(1,rows.length));
     const counts=rows.map(z=>Number(z.count)).filter(v=>Number.isFinite(v)&&v>0);
-    if(counts.length)db.repDefaults[name]=counts[0];}
+    if(counts.length)candidate.repDefaults[name]=counts[0];}
   }
-  PROGRAM[d].ex=db.weeklyProgram[d].map(n=>BASE_BY_NAME.get(n));
-  day=d;totalBodyPlanMode=true;tbExpandedExercise=null;save();close();
+  try{localStorage.setItem(KEY,JSON.stringify(candidate));}catch(e){alert(tr('Unable to save workout. Export a backup and try again.','No se pudo guardar la rutina. Exporta una copia e inténtalo de nuevo.'));return;}
+  db=candidate;restoreWeeklyProgram();
+  window.TrainLabUnified?.resetPlanContext?.();
+  day=d;tab='Workout';totalBodyPlanMode=true;tbExpandedExercise=null;close();
   document.getElementById('athlete-profile')?.classList.remove('visible');
   window.TrainLabShowDiscipline?.('strength');render();
  };
@@ -388,6 +391,7 @@ function tlImportDialog(file){
 let tbExpandedExercise=null;
 window.TrainLabTotalBodyPlanner={getPlanItems(i){const d=WEEKDAYS[i];return db.weeklyProgram[d]||[];},replacePlanItems(i,expected,next){if(!Number.isInteger(i)||i<0||i>6||!Array.isArray(next)||JSON.stringify(this.getPlanItems(i))!==JSON.stringify(expected))return false;const d=WEEKDAYS[i];const candidate={...db,weeklyProgram:{...db.weeklyProgram,[d]:next}};try{localStorage.setItem(KEY,JSON.stringify(candidate));}catch(e){return false;}db.weeklyProgram[d]=next;PROGRAM[d].ex=next.map(n=>BASE_BY_NAME.get(n));return true;},getPlanSelections(i){const d=WEEKDAYS[i];return {type:dayType(d),items:(db.weeklyProgram[d]||[]).map(id=>({id,label:exerciseName(id)}))};},openPlan(i){day=WEEKDAYS[i];totalBodyPlanMode=true;render();},openWorkout(i){day=WEEKDAYS[i];totalBodyPlanMode=false;tbExpandedExercise=null;render();},getDay(){return WEEKDAYS.indexOf(day);},getView(){return totalBodyPlanMode?'plan':'workout';}};
 function workout(){
+ PROGRAM[day].ex=(db.weeklyProgram[day]||[]).map(n=>BASE_BY_NAME.get(n)).filter(Boolean);
  let p=PROGRAM[day],n=session(day),locked=completed(day,n),type=dayType(day);
  if(!totalBodyPlanMode&&type!=='rest'&&p.ex.length&&!window.TrainLabUnified?.syncing&&!db.started[startKey(day,n)]){db.started[startKey(day,n)]=new Date().toISOString();save()}
  const dt=new Date(getStart(day,n));const start=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16);
