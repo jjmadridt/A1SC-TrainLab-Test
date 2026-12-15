@@ -1,5 +1,5 @@
 
-const CACHE = 'trainlab-v3.24-phase3b44-history-summary';
+const CACHE = 'trainlab-v3.25-phase3b45-plan-cleanup';
 
 const ASSETS = [
   // Match versioned script URLs in index.html for offline startup.
@@ -12,7 +12,7 @@ const ASSETS = [
   './workout-timer.js?v=20261111timer17v',
   './screen-awake.js?v=20261111wake17v',
   './ble-heart-rate.js?v=20261111ble17y',
-  './unified-planner.js?v=phase3b17',
+  './unified-planner.js?v=phase3b45-plan-cleanup',
   './fuel-lab-sender.js?v=phase3b38a',
   './compact-training-header.js?v=mixed-day-2',
 
