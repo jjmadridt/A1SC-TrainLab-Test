@@ -1,459 +1,1603 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07121f">
-<link rel="manifest" href="manifest.webmanifest?v=2400"><link rel="icon" href="icon-192.png"><title>A1SC TrainLab</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090B12">
+
+<link rel="icon" type="image/png" href="./move-icon-192.png">
+<link rel="apple-touch-icon" href="./move-icon-192.png"><title>MOVE by A1SC · v1.6.0-dev.3 · Native GPS</title>
 <style>
-:root{font-family:system-ui,Arial;background:#07121f;color:#eef6ff}*{box-sizing:border-box}body{margin:0 auto;max-width:800px;padding:0 14px 84px;background:#07121f;min-height:100vh}button{cursor:pointer;color:white;border:1px solid #34516c;background:#172d44;border-radius:12px;padding:11px 13px;font-weight:700}button:disabled{opacity:.42}
-.shell-head{display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px;gap:8px}.shell-brand{display:flex;align-items:center;gap:9px;min-width:0}.shell-brand img{width:46px;height:46px;border-radius:11px}.shell-brand b{display:block;letter-spacing:.1em;font-size:17px}.shell-brand small{color:#76b9eb;letter-spacing:.11em;font-size:10px}.shell-actions{display:flex;gap:6px;align-items:center;justify-content:space-between;width:100%;min-width:0;flex-wrap:wrap}.shell-actions select{width:auto;max-width:95px;padding:7px;font-size:13px;background:#132b40;color:white;border:1px solid #36556c;border-radius:9px}.homebtn{font-size:12px;padding:9px}.screen{display:none}.screen.visible{display:block}
-.hero{border-radius:19px;overflow:hidden;position:relative;background:linear-gradient(140deg,#102944,#08111e);border:1px solid #25405a;margin:8px 0 20px;padding:22px 16px 20px;text-align:center}.hero img{width:min(100%,330px);height:auto;display:block;margin:auto}.hero .tag{color:#64c2ff;letter-spacing:.23em;font-size:12px;margin:14px 0 2px}.hero p{color:#a5bcd0;font-size:13px;margin:6px 0 0}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}.section-title h2{font-size:21px;margin:0}.muted{color:#9bb4c9}.section-title small{font-size:12px}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.module{min-height:170px;position:relative;overflow:hidden;border:1px solid #2d5270;border-radius:16px;background:#12283d;padding:0;text-align:left;display:flex;flex-direction:column;justify-content:end;box-shadow:0 8px 18px #0005}.module img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:.72;pointer-events:none}.module:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 12%,#061321f2 100%)}.module-content{position:relative;z-index:1;padding:13px}.module-content strong{font-size:19px;display:block;letter-spacing:.03em}.module-content span{display:block;color:#d7e6f2;font-size:12px;margin-top:3px}.module .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#46dfb7;margin-right:5px}.module.pending .dot{background:#f2b35e}.module.wide{grid-column:span 2;min-height:145px}.module:active{transform:scale(.99)}
-.status{border:1px solid #24435b;border-radius:14px;background:#0f2336;padding:14px;margin:18px 0}.status b{color:#e8f4ff}.status p{font-size:13px;color:#a8c0d3;margin:7px 0 0}.module-header{position:relative;border-radius:18px;overflow:hidden;border:1px solid #34526d;min-height:215px;display:flex;align-items:end;margin:10px 0 15px}.module-header>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center center}.module-header:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#051320 95%)}.module-header>div{position:relative;z-index:1;padding:19px}.module-header h1{font-size:29px;margin:0}.module-header p{margin:5px 0;color:#d5e6f4}.coming{border:1px solid #30516d;background:#10273d;border-radius:16px;padding:22px;margin:12px 0}.coming h2{margin:0 0 8px}.coming p{color:#afc4d6;line-height:1.55}.coming .note{color:#74bdea;font-size:13px}.back{width:100%;margin-top:12px;background:#14577c}
-#fitclimb{display:none}#fitclimb.visible{display:block}#fitclimb header{display:none}
-#fitclimb h1{margin:0;font-size:28px}#fitclimb small,#fitclimb .muted{color:#9ab0c4}#fitclimb .card{background:#172a3b;border:1px solid #2b4357;border-radius:15px;padding:16px;margin:12px 0}
-#fitclimb .tabs,#fitclimb .days{display:flex;gap:6px;overflow-x:auto;padding:10px 0}#fitclimb .tabs button,#fitclimb .days button{white-space:nowrap;flex:0 0 auto}#fitclimb .active{background:#2b85ad!important;border-color:#66c6ec!important}
-#fitclimb input,#fitclimb select,#fitclimb textarea{background:#0e1e2c;border:1px solid #426077;color:white;border-radius:8px;padding:10px;width:100%;font-size:16px}
-#fitclimb label{display:block;font-size:13px;color:#bbcad7;margin-bottom:5px}#fitclimb .row{display:flex;gap:10px;align-items:center;justify-content:space-between}#fitclimb .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#fitclimb .pill{border-radius:20px;padding:5px 9px;background:#28495c;color:#b6e9ff;font-size:12px}/* v29e: Allow natural page scrolling while editing or logging exercises.
-   Individual exercise expansion replaces the former scroll-snap behavior. */
-html:has(#fitclimb.visible){scroll-snap-type:none}
-#fitclimb.visible .exercise{scroll-snap-align:none;scroll-snap-stop:normal}
-#fitclimb .exercise h3{margin:0 0 4px}#fitclimb .exercise{margin-bottom:14px}#fitclimb .stat{font-size:25px;font-weight:700}
-#fitclimb .success{color:#76e2b2}#fitclimb .notice{background:#1d3847;border-left:3px solid #6cc8e8;padding:12px;border-radius:6px;margin-top:10px}#fitclimb button.full{width:100%;margin-top:9px}
-#fitclimb .history{font-size:13px;line-height:1.8}#fitclimb .muscles{width:108px;height:130px;flex-shrink:0}#fitclimb .muscles svg{width:100%;height:100%}#fitclimb .muscles img{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px}.body-choice img{width:105px;height:130px;object-fit:contain;border-radius:6px}.body-illustration-chooser{display:flex;gap:12px;margin:8px 0 12px}.body-illustration-chooser .body-choice{flex:1;cursor:pointer}.body-choice input{position:absolute;opacity:0;width:1px!important}.body-choice span{display:flex;align-items:center;flex-direction:column;gap:4px;border:2px solid #34516c;border-radius:12px;padding:8px;color:#d7e7f3}.body-choice svg{width:85px;height:120px}.body-choice input:checked+span{border-color:#ff4c9c;background:#26344b}.body-choice input:focus-visible+span{outline:2px solid #fff}#fitclimb .exercise .row>div:first-child{min-width:0}#fitclimb .set-list{margin-top:12px;border-top:1px solid #39556b}#fitclimb .set-row{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #30495c}#fitclimb .set-text{flex:1;font-size:14px;min-width:0}#fitclimb .set-row button{padding:8px 11px}#fitclimb .set-delete{color:#ffb2b2}#fitclimb .undo-set{margin-top:10px;width:100%;background:#244a56}
-#fitclimb button.log-activity{background:#13b7e8;color:#061522;font-weight:800;border:2px solid #a5edff;box-shadow:0 0 0 2px rgba(19,183,232,.16)}#fitclimb button.log-activity:disabled{opacity:.45;box-shadow:none}#fitclimb .language{display:none}#fitclimb button.primary{background:#0d87ae}
-.footer{text-align:center;font-size:11px;color:#7998b0;padding:20px 0}.footer b{color:#61baff}
-@media(min-width:600px){.module-grid{grid-template-columns:repeat(3,1fr)}.module.wide{grid-column:span 1;min-height:170px}}
+*{box-sizing:border-box}
+body{margin:0;background:#090B12;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.app{max-width:520px;margin:auto;padding:18px 16px 110px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{color:#FF279B;font-weight:800;letter-spacing:1.3px}
+.sub,.label,.note{font-size:12px;color:#aabbc5}
+.sub{margin-top:5px}
+.headerActions{display:flex;align-items:center;gap:8px}
+.homeBtn{border:1px solid #52646e;border-radius:12px;background:#171C2B;color:white;padding:9px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.homeBtn:focus-visible{outline:2px solid #ff279b;outline-offset:2px}
+.status{font-size:11px;border:1px solid #52646e;border-radius:20px;padding:8px}
+h1{font-size:23px;margin:0 0 16px}
+.speed,.metric{background:#171C2B;border-radius:16px;padding:18px}
+.speed{text-align:center;margin-bottom:12px}
+.big{font-size:76px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.unit{font-size:15px;color:#aabbc5}
+.label{font-weight:700;letter-spacing:.5px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{min-height:112px}
+.value{font-size:28px;font-weight:750;margin-top:14px;font-variant-numeric:tabular-nums}
+.smallunit{font-size:13px;color:#aabbc5}
+.toggle{display:flex;justify-content:center;gap:8px;margin-top:15px}
+.toggle button{padding:9px 17px;border-radius:20px;border:1px solid #52646e;background:transparent;color:#b9c8cf;font-weight:700}
+.toggle button.active{background:#315FE8;color:#102326;border-color:#FF279B}
+.secondary{display:flex;justify-content:space-between;align-items:center;padding:14px;margin:12px 0;border:1px solid #354955;border-radius:12px;font-size:14px;gap:12px}
+.controls{display:flex;gap:10px;margin-top:15px}
+button{cursor:pointer}
+.controls button{flex:1;border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:700}
+.primary{background:#315FE8;color:#102326}
+.danger{background:#63313a;color:#fff}
+.pause{background:#303B59;color:#fff}
+button:disabled{opacity:.4}
+.note{line-height:1.5}
+.panel{background:#171C2B;padding:20px;border-radius:15px;line-height:1.6;color:#c6d3d9}
+#historyList{display:grid;gap:10px}
+.historyItem{width:100%;text-align:left;background:#171C2B;color:white;border:1px solid #36405B;border-radius:12px;padding:15px;font-size:14px;line-height:1.7}
+.historyItem strong{color:#fff}
+.historyItem small{color:#b8c2d6}
+.historyActions{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.historyActions button{border:1px solid #58658A;border-radius:10px;background:#222D4C;color:white;padding:10px}
+.routeBox{background:#101728;border:1px solid #354364;border-radius:14px;padding:8px;margin-top:12px}
+.routeBox svg{display:block;width:100%;height:270px}
+.hidden{display:none}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111725;border-top:1px solid #344650;padding:10px 5px max(12px,env(safe-area-inset-bottom))}
+.navinner{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nav button{background:none;border:0;color:#aabbc5;padding:12px 4px;font-size:13px}
+.nav button.active{background:#242D50;color:#FF279B;border-radius:10px;font-weight:700}
+#ghostRouteMap{height:310px;border-radius:12px;background:#101728;overflow:hidden;margin-top:10px}
+#ghostRouteFallback svg{width:100%;height:310px;display:block}
+#ghostRouteStatus{margin-top:8px}
 
-/* Update 13 Step 2: body-area exercise catalog */
-#fitclimb .area-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-#fitclimb .area-options button{flex:1 1 95px;border:1px solid #42617a;border-radius:12px;background:#20384d;color:#e2eff8;padding:12px 8px;cursor:pointer}
-#fitclimb .area-options button.active{background:#285474;border-color:#ff4c9c;box-shadow:inset 0 0 0 1px #ff4c9c}
-#fitclimb .area-exercise-list{margin-top:12px}
-#fitclimb .area-exercise-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #2b4357}
-#fitclimb .area-exercise-item small{font-size:11px;color:#ffacd2;text-align:right}
+/* Clean header: maximize usable riding area without altering status logic. */
+.top{margin-bottom:12px}
+.brand{display:flex;align-items:baseline;gap:10px;font-size:clamp(30px,9vw,40px);line-height:1.05;letter-spacing:.6px;color:#fff}
+.brandBy{font-size:12px;color:#ff279b;letter-spacing:0;white-space:nowrap;font-weight:700}
+#status{display:none}
+@media(max-height:740px){.top{margin-bottom:8px}}
 
-/* Update 13 Step 3A: compact illustration/name/checkbox rows */
-#fitclimb .area-exercise-item{cursor:pointer;justify-content:flex-start;gap:12px;min-height:70px;padding:7px 5px;border-radius:9px}
-#fitclimb .area-exercise-item:active{background:#1d3b54}
-#fitclimb .area-exercise-thumbnail{width:48px;height:54px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;background:#10283e;border:1px solid #34516c;border-radius:8px;overflow:hidden}
-#fitclimb .area-exercise-thumbnail img{width:100%;height:100%;object-fit:contain;display:block}
-#fitclimb .area-exercise-name{flex:1;min-width:0;font-size:14px;line-height:1.3}
-#fitclimb .area-exercise-item input[type="checkbox"]{width:22px;height:22px;flex:0 0 22px;accent-color:#ff4c9c;cursor:pointer}
-
-#run-builder .run-log{margin-top:16px;padding-top:12px;border-top:1px solid #34516c}
-#run-builder .run-log-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#run-builder .run-log-fields label{display:flex;flex-direction:column;gap:5px;font-size:13px}
-#run-builder .run-log-fields input,#run-builder .run-log-fields select{width:100%;min-width:0;padding:10px;border-radius:8px;background:#10283e;color:#fff;border:1px solid #567}
-#run-builder .run-save{padding:12px 20px;background:#247fa8;color:#fff;border:1px solid #ff4c9c;border-radius:8px;font-weight:700}
-
-#run-builder .run-title-button{background:transparent;color:#9cd1ff;border:0;padding:8px 0;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#run-builder .run-exercise-block{border-bottom:1px solid #30465b}#run-builder .run-controls{padding:12px;background:#14283c;border-radius:10px;margin-bottom:12px}#run-builder .run-title-button{flex:1;text-align:left}#run-builder .run-controls .run-save{margin:8px 8px 8px 0}
-
-/* Home refresh: compact six-card grid; no changes to workout screens */
-#landing .hero{margin:5px 0 9px;padding:9px 12px 10px;border-radius:17px}
-#landing .hero img{width:min(100%,560px)}
-#landing .hero p{font-size:11px;margin-top:3px}
-#landing .section-title{margin:7px 0 8px}
-#landing .section-title h2{font-size:17px}
-#landing .section-title small{font-size:10px}
-#landing .refreshed-grid{gap:8px}
-#landing .refreshed-grid .module{height:clamp(112px,18.5vh,154px);min-height:0;border-radius:15px;display:flex;color:#fff;text-decoration:none}
-#landing .refreshed-grid .module img{opacity:.95;object-position:center 35%}
-#landing .refreshed-grid .module:after{background:linear-gradient(180deg,transparent 20%,#06132155 47%,#061321f5 100%)}
-#landing .refreshed-grid .module-content{padding:10px 9px}
-#landing .refreshed-grid .module-content strong{font-size:clamp(13px,3.7vw,19px);letter-spacing:0;line-height:1.08}
-#landing .refreshed-grid .module-content span{font-size:clamp(10px,2.5vw,12px);line-height:1.2}
-#landing .refreshed-grid .module-content span span{display:inline}
-#landing .refreshed-grid .module .dot{width:7px;height:7px}
-#landing .refreshed-grid .move-card{background:#12283d}
-#landing .refreshed-grid .move-card:focus-visible{outline:3px solid #ff4eae;outline-offset:2px}
-@media(max-width:390px){#landing .refreshed-grid .module-content{padding:8px 7px}#landing .refreshed-grid .module-content strong{font-size:13px}}
-
-/* Step 18G: full-bleed athlete cards; labels are native HTML, not baked into artwork. */
-#landing .refreshed-grid .module[data-module="strength"] img,
-#landing .refreshed-grid .module[data-module="cycle"] img,
-#landing .refreshed-grid .module[data-module="swim"] img,
-#landing .refreshed-grid .module[data-module="tri"] img{opacity:1;object-fit:cover;object-position:center center}
-#landing .refreshed-grid .module[data-module="strength"]:after,
-#landing .refreshed-grid .module[data-module="cycle"]:after,
-#landing .refreshed-grid .module[data-module="swim"]:after,
-#landing .refreshed-grid .module[data-module="tri"]:after{background:linear-gradient(to top,rgba(3,12,22,.58),transparent 38%)}
-
-/* Step 18H: text floats over uninterrupted full-bleed artwork; no bottom bars. */
-#landing .refreshed-grid .module[data-module="strength"]::after,
-#landing .refreshed-grid .module[data-module="cycle"]::after,
-#landing .refreshed-grid .module[data-module="swim"]::after,
-#landing .refreshed-grid .module[data-module="tri"]::after{background:none!important;display:none!important}
-#landing .refreshed-grid .module[data-module="strength"] .module-content,
-#landing .refreshed-grid .module[data-module="cycle"] .module-content,
-#landing .refreshed-grid .module[data-module="swim"] .module-content,
-#landing .refreshed-grid .module[data-module="tri"] .module-content{background:transparent!important;box-shadow:none!important;text-shadow:0 1px 3px #000,0 2px 6px #000a}
-
-/* Step 18I: single-layer full-bleed card backgrounds, native text, NO shading panels. */
-#landing .refreshed-grid .module[data-module="strength"],
-#landing .refreshed-grid .module[data-module="cycle"],
-#landing .refreshed-grid .module[data-module="swim"],
-#landing .refreshed-grid .module[data-module="tri"]{
-  background-color:#12283d!important;
-  background-repeat:no-repeat!important;
-  background-size:cover!important;
-  background-position:center center!important;
+/* Compact ride dashboard: preserve controls within easy reach on phones. */
+#ride h1{margin-bottom:9px}
+#ride .speed{padding:12px 14px;margin-bottom:9px}
+#ride .speedReading{display:flex;align-items:center;justify-content:center;gap:12px;min-height:77px}
+#ride .big{font-size:clamp(46px,15vw,70px);line-height:1;font-variant-numeric:tabular-nums}
+#ride .speedUnits{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#ride .speedUnits .unit{font-size:12px}
+#ride .speedUnits .toggle{margin:0;gap:4px}
+#ride .speedUnits .toggle button{padding:8px 9px;font-size:11px;border-radius:10px}
+#ride .metrics{gap:8px}
+#ride .metric{min-height:0;padding:12px 11px;border-radius:12px}
+#ride .metric .label{font-size:10px}
+#ride .metric .value{font-size:clamp(19px,5.5vw,26px);margin-top:7px;white-space:nowrap}
+#ride .metric .smallunit{font-size:11px}
+#ride .secondary{padding:9px 12px;margin:8px 0;font-size:12px}
+#ride .controls{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;background:#090B12;padding:8px 0;margin-top:9px;box-shadow:0 -8px 16px #090B12}
+#ride .controls button{padding:13px 6px;font-size:14px;min-width:0}
+#ride .note{font-size:11px;margin:8px 0}
+@media(max-height:740px){
+ .app{padding-top:10px}.top{margin-bottom:10px}
+ #ride h1{font-size:19px;margin-bottom:7px}
+ #ride .speed{padding:9px 12px}
+ #ride .speedReading{min-height:62px}
+ #ride .big{font-size:clamp(43px,13vw,62px)}
+ #ride .metric{padding:9px 10px}
+ #ride .metric .value{margin-top:5px}
+ #ride .secondary{padding:7px 10px;margin:6px 0}
 }
-#landing .refreshed-grid .module[data-module="strength"]{background-image:url("home-images/total-body.webp?v=18i")!important}
-#landing .refreshed-grid .module[data-module="cycle"]{background-image:url("home-images/cycle.webp?v=18i")!important}
-#landing .refreshed-grid .module[data-module="swim"]{background-image:url("home-images/swim.webp?v=18i")!important}
-#landing .refreshed-grid .module[data-module="tri"]{background-image:url("home-images/triathlon.webp?v=18i")!important}
-#landing .refreshed-grid .module[data-module="strength"]>img,
-#landing .refreshed-grid .module[data-module="cycle"]>img,
-#landing .refreshed-grid .module[data-module="swim"]>img,
-#landing .refreshed-grid .module[data-module="tri"]>img{display:none!important}
-#landing .refreshed-grid .module[data-module="strength"]::before,
-#landing .refreshed-grid .module[data-module="cycle"]::before,
-#landing .refreshed-grid .module[data-module="swim"]::before,
-#landing .refreshed-grid .module[data-module="tri"]::before,
-#landing .refreshed-grid .module[data-module="strength"]::after,
-#landing .refreshed-grid .module[data-module="cycle"]::after,
-#landing .refreshed-grid .module[data-module="swim"]::after,
-#landing .refreshed-grid .module[data-module="tri"]::after{content:none!important;display:none!important}
-#landing .refreshed-grid .module[data-module="strength"] .module-content,
-#landing .refreshed-grid .module[data-module="cycle"] .module-content,
-#landing .refreshed-grid .module[data-module="swim"] .module-content,
-#landing .refreshed-grid .module[data-module="tri"] .module-content{
-  position:relative!important;z-index:2!important;
-  background:none!important;background-color:transparent!important;
-  background-image:none!important;box-shadow:none!important;
-  text-shadow:0 1px 2px rgba(0,0,0,.85),0 2px 5px rgba(0,0,0,.65)!important;
-}
+.move-header-logo{display:block;width:min(240px,68vw);height:auto;object-fit:contain}
 
-/* Step 18J: Move/Run original photographs had a framed inset and horizontal top highlight baked into the image. Cropped assets below remove that framing. Same single-layer rendering as other four cards. */
-#landing .refreshed-grid .module.move-card,
-#landing .refreshed-grid .module[data-module="run"]{
- background-color:#12283d!important;
- background-repeat:no-repeat!important;
- background-size:cover!important;
- background-position:center center!important;
-}
-#landing .refreshed-grid .module.move-card{background-image:url("home-images/move.webp?v=18l")!important}
-#landing .refreshed-grid .module[data-module="run"]{background-image:url("home-images/run.webp?v=18k")!important}
-#landing .refreshed-grid .module.move-card>img,
-#landing .refreshed-grid .module[data-module="run"]>img{display:none!important}
-#landing .refreshed-grid .module.move-card::before,
-#landing .refreshed-grid .module.move-card::after,
-#landing .refreshed-grid .module[data-module="run"]::before,
-#landing .refreshed-grid .module[data-module="run"]::after{content:none!important;display:none!important}
-#landing .refreshed-grid .module.move-card .module-content,
-#landing .refreshed-grid .module[data-module="run"] .module-content{
- position:relative!important;z-index:2!important;
- background:none!important;background-color:transparent!important;
- background-image:none!important;box-shadow:none!important;
- text-shadow:0 1px 2px rgba(0,0,0,.85),0 2px 5px rgba(0,0,0,.65)!important;
-}
+/* MOVE custom delete confirmation */
+.move-confirm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.move-confirm-box{width:min(100%,380px);background:#171C2B;border:1px solid #52646e;border-radius:18px;padding:22px;color:#fff;box-shadow:0 20px 70px #0009}
+.move-confirm-box h2{margin:0 0 12px;font-size:21px}
+.move-confirm-box p{line-height:1.5;color:#c6d3d9}
+.move-confirm-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.move-confirm-actions button{border-radius:11px;padding:12px 15px;font-weight:700;border:1px solid #52646e;background:#303B59;color:white}
+.move-confirm-actions .move-confirm-delete{background:#8c3347;border-color:#b94a65}
 
-/* Step 21: Keep the existing navigation controls accessible while workout/profile content scrolls. */
-body.tl-inner-screen .shell-head{
- position:sticky;top:0;z-index:900;
- background:#07121f;box-shadow:0 5px 14px rgba(0,0,0,.45);
- padding-top:max(8px, env(safe-area-inset-top));padding-bottom:8px;
-}
-body.tl-inner-screen .shell-actions{flex-wrap:nowrap;justify-content:space-between;gap:4px}
-body.tl-inner-screen .shell-actions>.homebtn,
-body.tl-inner-screen .shell-actions>#tl-timer-open{
- min-width:0;flex:0 1 auto;padding:9px 6px;font-size:11px;white-space:nowrap;
-}
-body.tl-inner-screen .shell-actions>#language-toggle{min-width:0;max-width:68px;padding:7px 3px;font-size:11px;flex:0 1 auto}
-@media(max-width:390px){body.tl-inner-screen .shell-actions{gap:3px}body.tl-inner-screen .shell-actions>.homebtn,body.tl-inner-screen .shell-actions>#tl-timer-open{font-size:10px;padding:9px 4px}}
-
-/* Global safety notice: shared by all in-app screens, in normal page flow. */
-#a1sc-safety-notice{margin:4px 0 10px;padding:0 10px;border:1px solid #35536d;border-radius:10px;background:#102336;color:#f0f6fc;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-#a1sc-safety-notice summary{cursor:pointer;min-height:40px;padding:9px 0;list-style:none;display:flex;align-items:center;gap:8px;font-weight:600}
-#a1sc-safety-notice summary::-webkit-details-marker{display:none}
-#a1sc-safety-notice .a1sc-safety-icon{flex:0 0 auto;color:#9dd5ff;font-size:15px}
-#a1sc-safety-notice .a1sc-safety-copy{flex:1;min-width:0}
-#a1sc-safety-notice .a1sc-safety-arrow{flex:0 0 auto;color:#c9deed;font-size:15px;transition:transform .15s}
-#a1sc-safety-notice[open] .a1sc-safety-arrow{transform:rotate(180deg)}
-#a1sc-safety-notice summary:focus-visible{outline:2px solid #79d1ff;outline-offset:2px;border-radius:4px}
-#a1sc-safety-notice .a1sc-safety-details{border-top:1px solid #35536d;padding:9px 0 10px;color:#e2edf6;line-height:1.5}
-#a1sc-safety-notice .a1sc-safety-details p{margin:0 0 7px}
-#a1sc-safety-notice .a1sc-safety-details p:last-child{margin-bottom:0}
-
-</style><style>
-.move-launch{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:15px 0;padding:14px 16px;background:#14273e;border:1px solid #4271a0;border-radius:16px;color:#fff;text-decoration:none;box-shadow:0 8px 18px #0004}
-.move-launch-brand{display:flex;flex-direction:column;min-width:90px;line-height:1}.move-launch-brand strong{font-size:26px;font-weight:850;font-style:italic;letter-spacing:.03em}.move-launch-brand small{color:#ff5aa6;font-weight:800;font-size:10px;margin-top:5px}
-.move-launch-detail{flex:1;min-width:120px;color:#c6d7e8;font-size:12px;line-height:1.35}.move-launch-action{background:#2264b5;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:750;white-space:nowrap}
-.move-launch:focus-visible{outline:3px solid #ff5aa6;outline-offset:3px}
+/* Ghost cockpit: compact controls, unit switch directly above progress, map first. */
+#partner{padding-bottom:35px}
+#partner h1{margin:0 0 10px}
+#partner .ghostDashboard{padding:12px 14px 10px;margin-bottom:8px;line-height:1.3}
+#partner #ghostTargetLabel{display:block;margin-bottom:7px}
+#partner .ghostSpeedControls{display:flex;align-items:center;gap:10px;min-width:0}
+#partner #ghostTarget{flex:0 1 115px;min-width:75px;width:115px!important;padding:9px!important;font-size:18px!important;margin:0!important}
+#partner .ghostUnitToggle{display:flex;flex:0 0 auto;gap:6px;margin:0}
+#partner .ghostUnitToggle button{padding:10px 12px;font-size:12px;white-space:nowrap}
+#partner #ghostTargetSource{font-size:clamp(9px,2.45vw,11px);white-space:nowrap;letter-spacing:-.1px;margin:7px 0 0}
+#partner #ghostLine{height:66px;max-height:66px}
+#partner #ghostStats{font-size:11px;line-height:1.4}
+#partner .ghostMapPanel{padding:12px;margin-bottom:8px;line-height:1.4}
+#partner #ghostRouteMap{height:clamp(230px,35dvh,390px);margin-top:7px}
+#partner #ghostRouteFallback svg{height:clamp(230px,35dvh,390px)}
+#partner #ghostRouteStatus{font-size:11px;margin:7px 0}
+#partner #ghostFollow{font-size:11px;padding:7px 9px!important}
+#partner .ghostControls{position:static;background:#090B12;padding:6px 0 4px;box-shadow:none}
+#partner .ghostControls .controls{margin:0;gap:8px}
+#partner .ghostControls .controls button{padding:10px 5px;font-size:13px;border-radius:10px}
+#partner #ghostRideStatus{font-size:10px;margin:5px 0 0}
+#partner .ghostReferenceDetails{margin:10px 0 16px}
+#partner .ghostReferenceDetails summary{cursor:pointer;color:#aabbc5;font-size:12px;padding:8px 0}
+#partner #ghostRideSelect{padding:10px!important;margin:7px 0!important}
+@media(max-height:740px){#partner #ghostRouteMap,#partner #ghostRouteFallback svg{height:30dvh}}
 </style>
-<style>
-#run-builder .run-days{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
-#run-builder .run-days button{flex:1 0 auto;padding:10px 8px;min-width:40px}
-#run-builder button.active{background:#2b85ad!important;border-color:#ff4c9c!important}
-#run-builder .run-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
-#run-builder .run-categories button{padding:12px 7px;min-height:55px;white-space:normal}
-#run-builder .run-exercise{display:flex;align-items:center;gap:12px;min-height:57px;border-bottom:1px solid #2b4357;cursor:pointer;padding:6px 2px}
-#run-builder .run-exercise span:nth-child(2){flex:1}
-#run-builder .run-exercise input{width:22px;height:22px;accent-color:#ff4c9c}
-#run-builder .run-exercise-icon{width:45px;height:45px;display:grid;place-items:center;background:#10283e;border:1px solid #34516c;border-radius:8px}
-#run-builder .run-program-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #2b4357}
-#run-builder .run-program-row small{color:#a8c4d6;text-align:right}
-</style>
-<style>
-#run-builder .run-anatomy{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}
-#run-builder .run-exercise-icon{overflow:hidden;padding:0}
-#run-builder .run-program-row>.run-anatomy{width:60px;height:60px;flex:0 0 60px;border-radius:8px;object-fit:cover}
-#run-builder .run-program-row .run-title-button{flex:1;text-align:left}
-</style><style>
-/* Shared athlete illustration preference */
-.shell-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.global-gender-label{font-size:12px;color:#c5dce9;white-space:nowrap}
-#global-gender{max-width:105px;min-width:78px;font-size:13px;padding:7px 4px;border-radius:8px;background:#10283e;color:#fff;border:1px solid #45647c}
-/* Same approved artwork; fill the existing Run thumbnail more consistently */
-#run-builder .run-exercise-icon{width:60px;height:64px;flex:0 0 60px;overflow:hidden}
-#run-builder .run-exercise-icon .run-anatomy{width:100%;height:100%;object-fit:cover;object-position:center center}
-#run-builder .run-program-row>.run-anatomy{width:76px;height:78px;flex:0 0 76px;object-fit:cover;object-position:center center}
-#run-builder .run-exercise{gap:10px}
-#run-builder .run-program-row{align-items:center}
-@media(max-width:390px){.global-gender-label{display:none}#global-gender{max-width:90px}}
-</style><style>
-/* Athlete Profile: visually consistent with Total Body cards, phone-first. */
-#athlete-profile{max-width:100%;width:100%;padding:0 0 30px}
-#athlete-profile .module-header{margin-bottom:16px}
-/* Compact profile ribbon: visual only, no profile data or behavior changes. */
-#athlete-profile .module-header{min-height:0;height:auto;margin:10px 0 14px;border-radius:12px;background:linear-gradient(110deg,#153b58,#102538);border:1px solid #34526d;align-items:center}
-#athlete-profile .module-header:after{display:none}
-#athlete-profile .module-header>div{padding:12px 15px}
-#athlete-profile .module-header h1{font-size:19px;line-height:1.25}
-#athlete-profile .module-header p{font-size:12px;line-height:1.4;margin:3px 0 0}
-
-#athlete-profile-content{display:grid;gap:14px}
-#athlete-profile-content .profile-panel{margin:0;padding:16px;border-radius:15px;min-width:0}
-#athlete-profile-content .profile-panel h3{margin:0 0 14px;font-size:18px}
-#athlete-profile-content .profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
-#athlete-profile-content .profile-field{display:flex;flex-direction:column;gap:7px;min-width:0}
-#athlete-profile-content input,#athlete-profile-content select{width:100%;min-width:0;box-sizing:border-box}
-#athlete-profile-content .profile-unit-note{color:#a9bfd0;font-size:12px;padding-top:7px}
-#athlete-profile-content .primary.full{width:100%;min-height:46px}
-#athlete-profile-content .history{overflow-wrap:anywhere}
-#athlete-profile-content #profile-progress{display:grid;gap:12px;min-width:0}
-#athlete-profile-content #profile-progress>h2{margin:8px 0 0;font-size:20px}
-#athlete-profile-content #profile-progress .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:370px){#athlete-profile-content .profile-fields{gap:8px}#athlete-profile-content .profile-panel{padding:12px}}
-</style>
-<style>
-#cycle-builder{color:#eaf4ff}#cycle-builder .cy-panel{background:#10273d;border:1px solid #30516d;border-radius:15px;padding:16px;margin:12px 0}#cycle-builder h2{font-size:19px;margin:0 0 10px}#cycle-builder h3{font-size:16px;margin:0 0 8px}#cycle-builder .cy-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#cycle-builder .cy-days button{padding:10px 1px;font-size:12px;min-width:0}#cycle-builder button.cy-active{background:#267da9;border-color:#ff4c9c}#cycle-builder .cy-cats{display:flex;gap:7px;flex-wrap:wrap}#cycle-builder .cy-cats button{flex:1 1 145px;min-height:44px;font-size:12px}#cycle-builder .cy-workout{display:flex;align-items:center;gap:10px;border-top:1px solid #29465e;padding:12px 2px;cursor:pointer}#cycle-builder .cy-workout input{width:22px;height:22px;accent-color:#ff4c9c;flex:0 0 22px}#cycle-builder .cy-workout span{flex:1;min-width:0}#cycle-builder .cy-workout strong{display:block;font-size:14px}#cycle-builder .cy-workout small{display:block;color:#a9c4d8;margin-top:4px;line-height:1.35}#cycle-builder .cy-note{font-size:12px;color:#a8c4d6;line-height:1.5}#cycle-builder .cy-plan-item{padding:9px 0;border-top:1px solid #29465e;font-size:14px}#cycle-builder .cy-empty{color:#a8c4d6;font-size:13px}
-</style>
-<style>
-#swim-builder{color:#eaf4ff}#swim-builder .sw-panel{background:#10273d;border:1px solid #30516d;border-radius:15px;padding:16px;margin:12px 0}#swim-builder h2{font-size:19px;margin:0 0 12px}#swim-builder .sw-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#swim-builder button{min-height:42px;padding:8px 10px}#swim-builder .sw-active{background:#267da9;border-color:#ff4c9c}#swim-builder .sw-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#swim-builder .sw-days button{min-width:0;padding:8px 1px;font-size:12px}#swim-builder .sw-settings,#swim-builder .sw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}#swim-builder label{font-size:12px}#swim-builder input[type=number],#swim-builder select{display:block;width:100%;box-sizing:border-box;padding:9px;background:#091d2e;color:white;border:1px solid #42607a;border-radius:8px;margin-top:5px}#swim-builder .sw-workout{display:flex;gap:10px;align-items:center;border-top:1px solid #29465e;padding:10px 0}#swim-builder .sw-workout input{accent-color:#ff4c9c;width:20px;height:20px}#swim-builder .sw-icon{width:72px;height:65px;object-fit:cover;border-radius:8px}#swim-builder .sw-workout span{flex:1}#swim-builder .sw-workout strong,#swim-builder .sw-workout small{display:block}#swim-builder .sw-workout small,#swim-builder .sw-note{color:#a8c4d6;font-size:12px;line-height:1.5}#swim-builder .sw-plan{border-top:1px solid #29465e;padding:12px 0}#swim-builder .sw-plan small{display:block;color:#a8c4d6}#swim-builder .sw-fields{grid-template-columns:repeat(3,minmax(0,1fr))}#swim-builder .sw-total{font-weight:700;color:#fff}
-</style>
-<style>
-#unified-history .uh-summary{color:#a8c4d6;font-size:13px;margin-bottom:12px}
-#unified-history .uh-filters{display:grid;gap:9px;margin-bottom:12px}
-#unified-history .uh-tabs{display:flex;flex-wrap:wrap;gap:6px}
-#unified-history .uh-tabs button{font-size:12px;padding:8px 10px}
-#unified-history .uh-tabs button.uh-selected{background:#267da9;border-color:#ff4c9c}
-#unified-history .uh-filters select{background:#10283e;color:white;border:1px solid #45647c;border-radius:9px;padding:10px;width:100%}
-#unified-history .uh-entry{border-top:1px solid #34516c;padding:10px 0}
-#unified-history .uh-entry summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center}
-#unified-history .uh-entry summary strong{grid-column:1;grid-row:2;overflow-wrap:anywhere}
-#unified-history .uh-entry summary small{grid-column:2;grid-row:2;color:#a8c4d6}
-#unified-history .uh-tag{font-size:11px;font-weight:700;color:#80cfff}
-#unified-history .uh-desc{grid-column:1/-1;font-size:12px;color:#afc4d6}
-#unified-history .uh-detail{font-size:13px;color:#d7e7f3;overflow-wrap:anywhere;padding:7px 3px}
-#unified-history .uh-detail ul{margin:5px 0;padding-left:19px}
-#unified-history .uh-detail li{margin:4px 0}
-#unified-history .uh-note{font-size:11px;color:#9bb4c9;margin-top:14px}
-</style>
-<style id="tl-cross-toolbar-style">
-#tl-cross-toolbar{display:none;position:relative;z-index:5;margin:0 0 10px;clear:both}
-body:has(#fitclimb.visible) #tl-cross-toolbar,
-body:has(#module-page.visible) #tl-cross-toolbar{display:block}
-#tl-cross-toolbar .tl-cross-launch{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;width:100%;box-sizing:border-box;margin:6px 0 10px;min-height:48px}
-</style>
+<!-- Optional street maps are loaded only when Ghost is opened. Ride recording has no external script dependency. -->
 </head>
 <body>
-<div class="shell-head"><div class="shell-actions"><button class="homebtn" id="home-button">⌂ <span id="home-label">Home</span></button><button type="button" id="tl-ble-open" class="homebtn" aria-label="Bluetooth heart rate">♥ HR</button><button type="button" id="athlete-profile-button" class="homebtn" aria-expanded="false">Athlete Profile</button><button type="button" class="homebtn" id="language-toggle" value="en" aria-label="Cambiar a español">ESP</button></div></div>
-<details id="a1sc-safety-notice"><summary><span class="a1sc-safety-icon" aria-hidden="true">ⓘ</span><span data-i18n="safetyNotice0" class="a1sc-safety-copy">Training guidance only — not medical advice.</span><span class="a1sc-safety-arrow" aria-hidden="true">⌄</span></summary><div class="a1sc-safety-details"><p data-i18n="safetyNotice1">TRAIN LAB is a tool for planning and tracking exercise, not for diagnosing or treating medical conditions. Exercise programs, technique illustrations and recorded measurements are not a substitute for individualized professional assessment.</p><p data-i18n="safetyNotice2">Consult a qualified healthcare professional before starting or changing training if you have a health condition, injury, symptoms or concerns. Adapt exercise to your ability and seek qualified coaching when needed. Stop if you feel unwell; seek urgent medical care for chest pain, fainting or severe shortness of breath.</p></div></details>
-<div id="tl-cross-toolbar"><button type="button" class="tl-cross-launch" id="tl-cross-global-launch">+ Add from another discipline</button></div>
-<section id="landing" class="screen visible">
- <div class="hero"><img src="train-lab-logo-v2.webp" alt="TRAIN LAB by A1SC — Train, Track, Improve"></div>
- 
- <div class="module-grid refreshed-grid">
- <button class="module " data-module="strength"><img src="home-images/total-body.webp" alt=""><div class="module-content"><strong>TOTAL BODY</strong><span><span data-i18n="strength">Strength · Conditioning</span></span></div></button>
- <a class="module move-card" href="https://jjmadridt.github.io/A1SC-CycleLab-Test/" target="_blank" rel="noopener noreferrer" aria-label="Open MOVE cycling computer"><img src="home-images/move.webp" alt=""><div class="module-content"><strong>MOVE</strong><span>Ride · Track · Explore</span></div></a>
- <button class="module" data-module="cycle"><img src="home-images/cycle.webp" alt=""><div class="module-content"><strong>CYCLE</strong><span><span data-i18n="cycleReady">Cadence · Endurance</span></span></div></button>
- <button class="module " data-module="run"><img src="home-images/run.webp" alt=""><div class="module-content"><strong>RUN</strong><span><span data-i18n="runReady">Pace · Endurance</span></span></div></button>
- <button class="module" data-module="swim"><img src="home-images/swim.webp" alt=""><div class="module-content"><strong>SWIM</strong><span><span data-i18n="swimPreview">Technique · Endurance</span></span></div></button>
- <button class="module" data-module="tri"><img src="home-images/triathlon.webp" alt=""><div class="module-content"><strong>TRIATHLON</strong><span><span data-i18n="triTagline">Swim · Bike · Run</span></span></div></button>
- </div>
- <div style="display:flex;justify-content:center;margin:14px 0 2px"><button id="tl-send-fuel" type="button" style="border:1px solid #345c79;background:#102c43;color:#f2f8ff;border-radius:10px;padding:10px 18px;font-size:13px">Open FUEL LAB</button></div>
+<main class="app">
+<header class="top">
+<div>
+<img class="move-header-logo" src="./move-header-logo.png" alt="MOVE by A1SC">
+</div>
+<div class="headerActions"><button class="homeBtn" id="trainLabHome" type="button" aria-label="Home — Train Lab">⌂ Home</button><span class="status" id="status" aria-hidden="true">READY</span></div>
+</header>
+<p id="rideProtection" class="note hidden" role="status" style="margin:4px 0 10px;padding:9px 11px;border:1px solid #52646e;border-radius:10px"></p>
+
+<section id="ride">
+<div class="speed">
+<div class="label">CURRENT SPEED</div>
+<div class="speedReading"><div class="big" id="speed">0.0</div><div class="speedUnits"><div class="unit" id="speedUnit">km/h</div><div class="toggle"><button id="metricBtn" class="active">KM/H</button><button id="imperialBtn">MPH</button></div></div></div>
+</div>
+
+<div class="metrics">
+<div class="metric">
+<div class="label">AVERAGE SPEED</div>
+<div class="value"><span id="average">0.0</span> <span class="smallunit" id="avgUnit">km/h</span></div>
+</div>
+<div class="metric">
+<div class="label">RIDING TIME</div>
+<div class="value" id="ridingTime">00:00:00</div>
+</div>
+<div class="metric">
+<div class="label">ELEVATION GAIN</div>
+<div class="value"><span id="elevation">0</span> <span class="smallunit" id="elevationUnit">m</span></div>
+</div>
+<div class="metric">
+<div class="label">DISTANCE</div>
+<div class="value"><span id="distance">0.00</span> <span class="smallunit" id="distanceUnit">km</span></div>
+</div>
+</div>
+
+<div class="secondary">
+<span>Total elapsed time</span>
+<strong id="elapsedTime">00:00:00</strong>
+</div>
+<div class="secondary">
+<span>GPS accuracy</span>
+<strong id="accuracy">Waiting</strong>
+</div>
+
+<div class="controls">
+<button class="primary" id="control">Start Ride</button>
+<button class="pause" id="pause" disabled>Pause</button>
+<button class="danger" id="finish" disabled>Finish</button>
+</div>
+
+<p class="note" id="message">GPS inactive. Press Start Ride.</p>
+<p class="note hidden" id="screenStatus"></p>
+<p class="note" id="moveVersion">v1.6.0-dev.3 · Native GPS</p>
+<p class="note">Native GPS test. Recording uses the Android location service. Screen stays on during a ride; locking it is supported for testing. Street maps are disabled in this build. Export GPX for backup.</p>
 </section>
-<section id="module-page" class="screen"><div class="module-header"><img id="module-image" src="cycle.jpg" alt=""><div><h1 id="module-title">CYCLE</h1><p id="module-subtitle">Training module</p></div></div><div id="run-builder" style="display:none"></div><div id="cycle-builder" style="display:none"></div><div id="swim-builder" style="display:none"></div><div id="tri-builder" style="display:none"></div><div class="coming" id="module-coming"><h2 data-i18n="inDevelopment">In development</h2><p data-i18n="placeholder">This discipline is reserved for a volunteer team to build its training programs, tools, and progress tracking.</p><p class="note" data-i18n="previewOnly">Presentation preview — no workouts or tracking are active in this module yet.</p></div><button class="back" id="back-button" data-i18n="back">← All disciplines</button></section>
-<section id="athlete-profile" class="screen" aria-label="Athlete Profile"><div class="module-header"><div><h1 id="athlete-profile-heading">Athlete Profile</h1><p id="athlete-profile-subtitle">Your measurements and training progress</p></div></div><div id="athlete-profile-content"></div></section><section id="fitclimb"><div class="module-header" style="min-height:125px"><img src="strength.jpg" alt=""><div><h1>TOTAL BODY</h1><p data-i18n="fitSubtitle">Strength training · Active module</p></div></div><div class="tabs" id="tabs"></div><main id="app"></main><footer class="footer" data-i18n="localData">Your training data stays on this device. Export backups regularly.</footer></section>
-<div class="footer"><b>A1SC TRAINLAB · 3B.41 OUTDOOR RIDE</b></div>
-<script src="shared/strength-core.js"></script>
-<script src="disciplines/fitclimb.js"></script>
-<script src="disciplines/cycle.js"></script>
-<script src="disciplines/run.js?v=phase3b25"></script>
-<script src="disciplines/swim.js"></script>
-<script src="disciplines/triathlon.js?v=phase3b25"></script>
-<script src="swim-ui.js?v=phase3b17"></script>
-<script src="app.js?v=phase3b41-outdoor-ride"></script>
-<script src="cycle-ui.js?v=phase3b25"></script>
-<script src="unified-history.js?v=phase3b41-outdoor-ride"></script>
-<script src="workout-timer.js?v=20261111timer17v"></script>
-<script src="screen-awake.js?v=20261111wake17v"></script>
-<script src="ble-heart-rate.js?v=20261111ble17y"></script>
-<script src="unified-planner.js?v=phase3b17"></script>
-<script src="fuel-lab-sender.js?v=phase3b38a"></script>
-<script>(function(){const button=document.getElementById('tl-send-fuel');const lang=document.getElementById('language-toggle');const translate=()=>{button.textContent=lang.value==='es'?'Abrir FUEL LAB':'Open FUEL LAB';};button.addEventListener('click',()=>window.TrainLabFuelLab.sendToFuelLab());lang.addEventListener('change',translate);new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});translate();})();</script>
-<script src="compact-training-header.js?v=mixed-day-2"></script>
-<script>
-/* Place the existing shared Timer launcher in the top navigation.
-   Reuse the original button and its click handler; leave the timer engine untouched. */
-(function(){
-  const timerButton=document.getElementById('tl-timer-open');
-  const headerActions=document.querySelector('.shell-head .shell-actions');
-  if(!timerButton||!headerActions)return;
-  headerActions.appendChild(timerButton);
-  const style=document.createElement('style');
-  style.textContent='#tl-timer-open{position:static;right:auto;bottom:auto;z-index:auto;box-shadow:none;border-radius:9px;padding:9px 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}.shell-head .shell-actions{justify-content:flex-end;width:100%;gap:6px}.shell-head{padding-top:10px;padding-bottom:8px}';
-  document.head.appendChild(style);
-})();
-</script>
-<script>
-(function(){
-const dict={en:{safetyNotice0:"Training guidance only — not medical advice.",safetyNotice1:"TRAIN LAB is a tool for planning and tracking exercise, not for diagnosing or treating medical conditions. Exercise programs, technique illustrations and recorded measurements are not a substitute for individualized professional assessment.",safetyNotice2:"Consult a qualified healthcare professional before starting or changing training if you have a health condition, injury, symptoms or concerns. Adapt exercise to your ability and seek qualified coaching when needed. Stop if you feel unwell; seek urgent medical care for chest pain, fainting or severe shortness of breath.",hero:'',choose:'Choose your discipline',triTagline:'Swim · Bike · Run',strength:'Strength · Conditioning',soon:'Coming soon',cycleReady:'Cadence · Endurance',runReady:'Pace · Endurance',swimPreview:'Technique · Endurance',vision:'Built for a growing team',visionText:'Total Body is active today. Each additional discipline will be developed with its own volunteer team.',inDevelopment:'In development',placeholder:'This discipline is reserved for a volunteer team to build its training programs, tools, and progress tracking.',previewOnly:'Presentation preview — no workouts or tracking are active in this module yet.',back:'← All disciplines',fitSubtitle:'Strength training · Active module',localData:'Your training data stays on this device. Export backups regularly.',home:'Home',platformFooter:'A platform for every discipline'},es:{safetyNotice0:"Orientación de entrenamiento; no sustituye el consejo médico.",safetyNotice1:"TRAIN LAB es una herramienta para planificar y registrar ejercicio, no para diagnosticar ni tratar enfermedades. Los programas, las ilustraciones de técnica y las mediciones registradas no sustituyen una evaluación profesional individualizada.",safetyNotice2:"Consulta a un profesional de salud calificado antes de iniciar o modificar el entrenamiento si tienes una enfermedad, lesión, síntomas o dudas. Adapta el ejercicio a tu capacidad y busca orientación de un entrenador calificado cuando sea necesario. Detente si te sientes mal; busca atención médica urgente ante dolor de pecho, desmayo o falta de aire intensa.",hero:'',choose:'Selecciona tu disciplina',triTagline:'Nadar · Ciclismo · Correr',strength:'Fuerza · Acondicionamiento',soon:'Próximamente',cycleReady:'Cadencia · Resistencia',runReady:'Ritmo · Resistencia',swimPreview:'Técnica · Resistencia',vision:'Una plataforma para crecer en equipo',visionText:'Total Body ya está disponible. Cada nueva disciplina será desarrollada con su propio equipo de voluntarios.',inDevelopment:'En desarrollo',placeholder:'Este espacio está reservado para que un equipo de voluntarios desarrolle rutinas, herramientas y seguimiento de progreso.',previewOnly:'Vista de presentación — este módulo todavía no registra entrenamientos.',back:'← Todas las disciplinas',fitSubtitle:'Entrenamiento de fuerza · Módulo activo',localData:'Tus entrenamientos se guardan en este dispositivo. Descarga respaldos con frecuencia.',home:'Inicio',platformFooter:'Una plataforma para todas las disciplinas'}};
-const names={cycle:'CYCLE',run:'RUN',swim:'SWIM',tri:'TRIATHLON'};
-const subtitle={en:{cycle:'Ride stronger',run:'Run farther',swim:'Swim stronger',tri:'Train across disciplines'},es:{cycle:'Rueda más fuerte',run:'Corre más lejos',swim:'Nada más fuerte',tri:'Entrena en varias disciplinas'}};
-const lang=document.getElementById('language-toggle');
-const profileButton=document.getElementById('athlete-profile-button');
-const profileScreen=document.getElementById('athlete-profile');
-profileButton.addEventListener('click',()=>show('profile'));
-function syncGlobalGender(){
- const settings=db.settings||{};
- profileButton.textContent=lang.value==='es'?'Perfil':'Profile';
- document.getElementById('athlete-profile-heading').textContent=lang.value==='es'?'Perfil del atleta':'Athlete Profile';
- document.getElementById('athlete-profile-subtitle').textContent=lang.value==='es'?'Tus medidas y progreso de entrenamiento':'Your measurements and training progress';
-}
 
-function translate(){
- const l=lang.value;
- lang.textContent=l==='es'?'ENG':'ESP';
- lang.setAttribute('aria-label',l==='es'?'Switch to English':'Cambiar a español');
- syncGlobalGender();
- document.documentElement.lang=l;
- document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=dict[l][el.dataset.i18n]||el.textContent});
- document.getElementById('home-label').textContent=dict[l].home;
- const active=Object.keys(names).find(k=>names[k]===document.getElementById('module-title').textContent);
- if(active)document.getElementById('module-subtitle').textContent=subtitle[l][active];
-}
-function show(name){
- window.TrainLabUnified?.onScreenChange(name);
- document.body.classList.toggle('tl-inner-screen',name!=='home');
- for(const el of document.querySelectorAll('.screen'))el.classList.remove('visible');
- document.getElementById('fitclimb').classList.remove('visible');
- if(name==='profile'){document.getElementById('athlete-profile').classList.add('visible');if(window.renderAthleteProfile)window.renderAthleteProfile()}
- else if(name==='strength'){document.getElementById('fitclimb').classList.add('visible')}
- else if(name==='home'){document.getElementById('landing').classList.add('visible')}
- else if(names[name]){
- document.getElementById('module-image').src=name+'.jpg';
- document.getElementById('module-title').textContent=names[name];
- document.getElementById('module-subtitle').textContent=subtitle[lang.value][name];
- document.getElementById('module-page').classList.add('visible');
- const isRun=name==='run';
-  const isCycle=name==='cycle';
-  const isSwim=name==='swim';
-  const isTri=name==='tri';
-  document.getElementById('cycle-builder').style.display=isCycle?'block':'none';
- document.getElementById('run-builder').style.display=isRun?'block':'none';
- document.getElementById('swim-builder').style.display=isSwim?'block':'none';
- document.getElementById('tri-builder').style.display=isTri?'block':'none';
- document.getElementById('module-coming').style.display=(isRun||isCycle||isSwim||isTri)?'none':'block';
-  if(isCycle && window.TrainLabCycleUI)window.TrainLabCycleUI.render();
- if(isRun && window.TrainLabRun)window.TrainLabRun.render();
- if(isSwim && window.TrainLabSwimUI)window.TrainLabSwimUI.render();
- if(isTri && window.TrainLabTriathlon)window.TrainLabTriathlon.render();
+<section id="history" class="hidden">
+<h1>Ride History</h1>
+<p class="note">Finished rides are stored on this device and browser only. Export GPX files to keep independent backups.</p>
+<div id="historyList"></div>
+<div id="rideDetail" class="hidden"></div>
+</section>
+<section id="partner" class="hidden">
+<h1>MOVE Ghost</h1>
+
+<div class="panel ghostDashboard">
+ <label class="label" id="ghostTargetLabel" for="ghostTarget">GHOST TARGET SPEED (km/h)</label>
+ <div class="ghostSpeedControls">
+  <input id="ghostTarget" type="number" min="1" max="80" step="0.5" inputmode="decimal" value="25" aria-describedby="ghostTargetSource">
+  <div class="toggle ghostUnitToggle"><button id="ghostMetricBtn" class="active" type="button">KM/H</button><button id="ghostImperialBtn" type="button">MPH</button></div>
+ </div>
+ <div class="note" id="ghostTargetSource">Manual target · saved for future rides</div>
+ <svg id="ghostLine" viewBox="0 0 320 110" style="width:100%;display:block" role="img" aria-label="Linear distance comparison">
+  <line x1="20" y1="52" x2="300" y2="52" stroke="#52646e" stroke-width="5" stroke-linecap="round"/>
+  <circle id="ghostYouDot" cx="20" cy="52" r="9" fill="#315FE8" stroke="white" stroke-width="2"/>
+  <circle id="ghostTargetDot" cx="20" cy="52" r="6" fill="#FF279B" stroke="white" stroke-width="1.5"/>
+  <text x="20" y="20" fill="#b9c8cf" font-size="11">BLUE = YOU</text>
+  <text x="300" y="20" text-anchor="end" fill="#ff80c4" font-size="11">PINK = GHOST</text>
+  <text id="ghostAxis" x="160" y="90" text-anchor="middle" fill="#aabbc5" font-size="11">0–1 km</text>
+ </svg>
+ <div id="ghostStats" class="note" aria-live="off">Start a ride to compare your progress.</div>
+
+</div>
+<div class="panel ghostMapPanel">
+ <div class="label">GHOST ROUTE · BLUE = YOU · PINK = GHOST</div>
+ <div id="ghostRouteMap" class="hidden"></div>
+ <div id="ghostRouteFallback"></div>
+ <p class="note" id="ghostRouteStatus">Select a saved GPS ride to enable route comparison.</p>
+ <button id="ghostFollow" type="button" style="background:#303B59;color:white;border:1px solid #52646e;border-radius:9px;padding:10px">Follow my position: ON</button>
+</div>
+<div class="ghostControls">
+ <div class="controls">
+  <button class="primary" id="ghostStart">Start Ride</button>
+  <button class="pause" id="ghostPause" disabled>Pause</button>
+  <button class="danger" id="ghostFinish" disabled>Finish</button>
+ </div>
+ <p id="ghostRideStatus" class="note">Ready to record a ride.</p>
+</div>
+
+<label class="label" for="ghostRideSelect">REFERENCE RIDE</label>
+<select id="ghostRideSelect" style="display:block;width:100%;padding:14px;margin:10px 0 14px;background:#171C2B;color:#fff;border:1px solid #52646e;border-radius:12px;font-size:15px"></select>
+<details class="ghostReferenceDetails"><summary>Reference ride details</summary><div id="ghostPreview" class="panel">Select a ride to preview its route.</div></details>
+</section>
+<section id="return" class="hidden">
+<h1>Return to Origin</h1>
+<div class="panel">Return navigation will follow reliable route recording.</div>
+</section>
+</main>
+
+<nav class="nav">
+<div class="navinner">
+<button class="active" data-page="ride">Ride</button>
+<button data-page="history">History</button>
+<button data-page="partner">Ghost</button>
+<button data-page="return">Return</button>
+</div>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const MPH=0.6213711922;
+// Ride screen only: translate visible copy without changing recording logic.
+const MOVE_RIDE_ES = moveDeleteLanguage() === "es";
+const rideText = (english, spanish) => MOVE_RIDE_ES ? spanish : english;
+const historyText = rideText;
+const ghostText = rideText;
+const historyDate = value => new Date(value).toLocaleString(MOVE_RIDE_ES ? "es-MX" : undefined);
+function translateRideStatic(){
+ const ride = $("ride");
+ const translations = new Map([
+  ["CURRENT SPEED","VELOCIDAD ACTUAL"],
+  ["AVERAGE SPEED","VELOCIDAD PROMEDIO"],
+  ["RIDING TIME","TIEMPO PEDALEANDO"],
+  ["ELEVATION GAIN","DESNIVEL POSITIVO"],
+  ["DISTANCE","DISTANCIA"],
+  ["Total elapsed time","Tiempo total transcurrido"],
+  ["GPS accuracy","Precisión GPS"],
+  ["Native GPS test. Recording uses the Android location service. Screen stays on during a ride; locking it is supported for testing. Street maps are disabled in this build. Export GPX for backup.",
+   "Prueba de GPS nativo. La grabación usa el servicio de ubicación de Android. La pantalla permanece activa durante la rodada; se puede bloquear para probar. Los mapas de calles están deshabilitados en esta versión. Exporta GPX como respaldo."]
+ ]);
+ if(MOVE_RIDE_ES){
+  ride.querySelectorAll(".label, .secondary span, p.note:not(#message)").forEach(el=>{
+   if(translations.has(el.textContent.trim())) el.textContent=translations.get(el.textContent.trim());
+  });
+  $("trainLabHome").textContent="⌂ Inicio";
+  $("trainLabHome").setAttribute("aria-label","Inicio — Train Lab");
  }
- try{localStorage.setItem('trainlab-last-discipline',name)}catch(e){}
- window.scrollTo(0,0);
+ document.documentElement.lang = MOVE_RIDE_ES ? "es" : "en";
 }
-window.TrainLabShowDiscipline=show;
-document.querySelectorAll('[data-module]').forEach(el=>el.addEventListener('click',()=>{show(el.dataset.module);window.TrainLabUnified?.enter(el.dataset.module);}));
-document.getElementById('home-button').addEventListener('click',()=>show('home'));
-document.getElementById('back-button').addEventListener('click',()=>show('home'));
-lang.value=db.settings.lang==='es'?'es':'en';
-lang.addEventListener('click',()=>{lang.value=lang.value==='es'?'en':'es';lang.dispatchEvent(new Event('change',{bubbles:true}));});
-lang.addEventListener('change',()=>{db.settings.lang=lang.value;save();render();translate();if(document.getElementById('athlete-profile').classList.contains('visible'))window.renderAthleteProfile();if(window.TrainLabRun)window.TrainLabRun.render();if(window.TrainLabCycleUI)window.TrainLabCycleUI.render();if(window.TrainLabSwimUI)window.TrainLabSwimUI.render();if(window.TrainLabTriathlon)window.TrainLabTriathlon.render();});
-window.trainlabTranslate=translate;
-translate();
-if(document.getElementById('run-builder').style.display==='block' && window.TrainLabRun)window.TrainLabRun.render();
-// Present the discipline chooser on launch; retain the last selection for future UX.
-show('home');
-})();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  let refreshing = false;
-  let updatePromptShown = false;
 
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!refreshing) {
-      refreshing = true;
-      window.location.reload();
-    }
-  });
-
-  function showUpdatePrompt(worker) {
-    if (updatePromptShown || !worker) return;
-    updatePromptShown = true;
-
-    const banner = document.createElement('div');
-    banner.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;z-index:99999;background:#172334;color:white;padding:16px;border-radius:12px;box-shadow:0 4px 18px #0005;font:14px Arial,sans-serif;';
-    banner.innerHTML = '<strong>TrainLab update available</strong><p style="margin:8px 0">A new version is ready.</p>';
-
-    const button = document.createElement('button');
-    button.textContent = 'Update Now';
-    button.style.cssText = 'padding:10px 18px;border:0;border-radius:8px;background:#fff;color:#172334;font-weight:bold;cursor:pointer;';
-    button.onclick = () => {
-      button.disabled = true;
-      button.textContent = 'Updating...';
-      worker.postMessage({ type: 'SKIP_WAITING' });
-    };
-
-    banner.appendChild(button);
-    document.body.appendChild(banner);
+// Detect the existing language preference when available; fall back to device language.
+// MOVE does not currently expose its own language selector.
+function moveDeleteLanguage(){
+  // An explicit language passed by Train Lab takes precedence, when available.
+  // This step only detects a preference; it does not change the MOVE interface.
+  try {
+   const requested=new URLSearchParams(window.location.search).get("lang");
+   if(requested==="en"||requested==="es")return requested;
+  }catch(e){}
+ // Train Lab's Home ENG/ESP selector is saved inside fitclimb-v1.
+ // Train Lab's Home ENG/ESP selector is saved inside fitclimb-v1.
+ // Both PWAs are hosted on the same GitHub Pages origin.
+ try {
+  const settings=JSON.parse(localStorage.getItem("fitclimb-v1")||"null")?.settings;
+  if(settings?.lang==="en"||settings?.lang==="es")return settings.lang;
+ }catch(e){}
+ const keys=["a1sc_language","a1sc_lang","trainlab_language","trainlab_lang","language","lang"];
+ for(const key of keys){
+  try{
+   const v=(localStorage.getItem(key)||"").replace(/^["']|["']$/g,"").toLowerCase();
+   if(v==="es"||v.startsWith("es-")||v==="spanish"||v==="español")return "es";
+   if(v==="en"||v.startsWith("en-")||v==="english")return "en";
+  }catch(e){}
+ }
+ const pageLang=(document.documentElement.lang||"").toLowerCase();
+ if(pageLang.startsWith("es"))return "es";
+ return (navigator.language||"en").toLowerCase().startsWith("es")?"es":"en";
+}
+function confirmMoveRideDelete(onDelete){
+ const es=moveDeleteLanguage()==="es";
+ const modal=$("moveDeleteDialog"),cancel=$("moveDeleteCancel"),accept=$("moveDeleteConfirm");
+ $("moveDeleteTitle").textContent=es?"Un momento…":"Hold on a second…";
+ $("moveDeleteMessage").textContent=es
+  ?"JJ quiere saber… ¿Seguro que quieres borrar esta rodada? Una vez eliminada, no se puede recuperar."
+  :"JJ wants to know… Are you sure you want to delete this ride? Once it's gone, it's gone.";
+ cancel.textContent=es?"Conservar":"Keep Ride";
+ accept.textContent=es?"Eliminar":"Delete Ride";
+ const priorFocus=document.activeElement;
+ modal.hidden=false;modal.style.display="flex";
+ function close(){
+  modal.hidden=true;modal.style.display="none";
+  cancel.removeEventListener("click",onCancel);
+  accept.removeEventListener("click",onAccept);
+  modal.removeEventListener("click",onBackdrop);
+  document.removeEventListener("keydown",onKey);
+  if(priorFocus?.isConnected)priorFocus.focus();
+ }
+ function onCancel(){close();}
+ function onAccept(){close();onDelete();}
+ function onBackdrop(e){if(e.target===modal)close();}
+ function onKey(e){
+  if(e.key==="Escape"){e.preventDefault();close();}
+  if(e.key==="Tab"){
+   e.preventDefault();
+   (document.activeElement===cancel?accept:cancel).focus();
   }
-
-  window.addEventListener('load', async () => {
-    try {
-      const registration = await navigator.serviceWorker.register('./sw.js');
-
-      function checkWaiting() {
-        if (registration.waiting && navigator.serviceWorker.controller) {
-          showUpdatePrompt(registration.waiting);
-        }
-      }
-
-      checkWaiting();
-
-      registration.addEventListener('updatefound', () => {
-        const worker = registration.installing;
-        if (!worker) return;
-
-        worker.addEventListener('statechange', () => {
-          if (worker.state === 'installed') checkWaiting();
-        });
-      });
-
-      await registration.update();
-
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) registration.update().catch(() => {});
-      });
-
-      window.addEventListener('online', () => {
-        registration.update().catch(() => {});
-      });
-    } catch (error) {
-      console.warn('TrainLab update check failed:', error);
-    }
-  });
+ }
+ cancel.addEventListener("click",onCancel);
+ accept.addEventListener("click",onAccept);
+ modal.addEventListener("click",onBackdrop);
+ document.addEventListener("keydown",onKey);
+ cancel.focus();
 }
 
-</script></body></html>
+const fmt=ms=>{
+ const s=Math.floor(Math.max(0,ms)/1000);
+ return [Math.floor(s/3600),Math.floor(s/60)%60,s%60]
+ .map(n=>String(n).padStart(2,"0")).join(":");
+};
+
+let units="metric";
+let state="ready";
+let watchId=null;
+let session=0;
+const GPS_FIX_GAP=12000,GPS_WATCH_SILENCE=25000;
+let gpsHealth="idle",gpsWatchSince=0,gpsLastCallback=0,gpsRetryAt=0,gpsFailures=0;
+let gpsPermissionBlocked=false,gpsPermissionQuery=false,gpsPermissionCheckAt=0;
+let lastAcceptedTimestamp=0;
+let startedAt=0,finishedAt=0;
+let ridingMs=0,distanceM=0,gainM=0;
+let currentKmh=0,moving=false;
+let lastFix=null,lastFixAt=0,lastReceivedAt=0;
+let candidateSince=0,candidateMoving=null;
+let lastAltitude=null,altitudeBuffer=0;
+let altitudeSamples=[],climbAnchor=null;
+const STORE_KEY="a1sc_move_rides_v1";
+let route=[],routeBreak=true,selectedRideId=null;
+let storageAvailable=true;
+// Phase 1: separate, versioned draft; finished history keeps its original key/schema.
+const ACTIVE_KEY="a1sc_move_active_ride_v1";
+const CHECKPOINT_MS=5000;
+let activeRideId=null, expectedDraft=null, lastCheckpoint=0;
+let recoveredAt=0, pendingEnd=0, draftConflict=false;
+function protectionNotice(en,es){
+ const el=$("rideProtection");
+ el.textContent=rideText(en,es);
+ el.classList.toggle("hidden",!en);
+}
+function elapsedAt(now=Date.now()){
+ return state==="ready"?0:Math.max(0,(state==="finished"?finishedAt:pendingEnd||recoveredAt||now)-startedAt);
+}
+function strictRides(){
+ const raw=localStorage.getItem(STORE_KEY);
+ const rides=raw===null?[]:JSON.parse(raw);
+ if(!Array.isArray(rides))throw new Error("Invalid ride history");
+ return rides;
+}
+function validDraft(d){
+ return d&&d.schema===1&&typeof d.id==="string"&&d.id.length>0&&
+  [d.start,d.savedAt,d.ridingMs,d.distanceM,d.gainM].every(v=>Number.isFinite(v)&&v>=0)&&
+  d.start>0&&d.savedAt>=d.start&&["riding","paused"].includes(d.state)&&
+  ["metric","imperial"].includes(d.units)&&Array.isArray(d.route)&&d.route.length<=25000&&
+  d.route.every(p=>p&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180&&Number.isFinite(p.t))&&
+  (d.pendingEnd===0||(Number.isFinite(d.pendingEnd)&&d.pendingEnd>=d.start&&d.pendingEnd<=d.savedAt));
+}
+function conflictStop(){
+ draftConflict=true;
+ if(rideIsActive()){
+  state="paused";routeBreak=true;stopTracking();releaseRideWakeLock();
+ }
+ protectionNotice("Another MOVE window changed the recovery record. Reload this window before continuing; this copy cannot overwrite it.","Otra ventana de MOVE cambió el registro de recuperación. Recarga esta ventana antes de continuar; esta copia no puede sobrescribirlo.");
+ render();
+}
+function checkpoint(force=false){
+ if(window.MoveNative)return true; // Raw fixes and session transitions are committed by Android.
+
+ if(!rideIsActive()||!activeRideId||draftConflict)return false;
+ if(!force&&(recoveredAt||pendingEnd||Date.now()-lastCheckpoint<CHECKPOINT_MS))return true;
+ try{
+  if(localStorage.getItem(ACTIVE_KEY)!==expectedDraft){conflictStop();return false;}
+  const now=Math.max(startedAt,Date.now());
+  const savedAt=pendingEnd||recoveredAt||now;
+  const draft=JSON.stringify({schema:1,id:activeRideId,start:startedAt,savedAt,
+   state,units,ridingMs,distanceM,gainM,route,pendingEnd});
+  localStorage.setItem(ACTIVE_KEY,draft);
+  expectedDraft=draft;lastCheckpoint=now;
+  if(pendingEnd)protectionNotice("Ride checkpoint saved. Press Finish to retry saving to History.","Respaldo guardado. Pulsa Finalizar para reintentar guardar en Historial.");
+  else if(recoveredAt)protectionNotice("Ride recovered. Resume to continue or Finish to save the recorded portion.","Rodada recuperada. Reanuda para continuar o Finaliza para guardar lo registrado.");
+  else protectionNotice("","");
+  return true;
+ }catch(e){
+  lastCheckpoint=Date.now();
+  protectionNotice("Ride backup failed. Storage may be full or unavailable. Keep MOVE open and try Finish.","Falló el respaldo de la rodada. El almacenamiento puede estar lleno o no disponible. Mantén MOVE abierto e intenta Finalizar.");
+  return false;
+ }
+}
+function restoreDraft(){
+ try{
+  expectedDraft=localStorage.getItem(ACTIVE_KEY);
+  if(expectedDraft===null)return;
+  const d=JSON.parse(expectedDraft);
+  if(!validDraft(d))throw new Error("Invalid recovery record");
+  // History write may have succeeded before the draft could be removed.
+  let alreadySaved=false;
+  try{alreadySaved=strictRides().some(r=>r.id===d.id);}catch(e){}
+  if(alreadySaved){
+   localStorage.removeItem(ACTIVE_KEY);expectedDraft=null;return;
+  }
+  activeRideId=d.id;startedAt=d.start;finishedAt=0;
+  ridingMs=d.ridingMs;distanceM=d.distanceM;gainM=d.gainM;
+  route=d.route;units=d.units;state="paused";routeBreak=true;
+  recoveredAt=d.savedAt;pendingEnd=d.pendingEnd;
+  clearMotion();
+  $("message").textContent=rideText("Interrupted ride recovered. GPS is paused.","Rodada interrumpida recuperada. GPS en pausa.");
+  protectionNotice("Ride recovered. Resume to continue or Finish to save the recorded portion.","Rodada recuperada. Reanuda para continuar o Finaliza para guardar lo registrado.");
+  if(pendingEnd)protectionNotice("Unfinished save recovered. Press Finish to save to History.","Guardado pendiente recuperado. Pulsa Finalizar para guardar en Historial.");
+ }catch(e){
+  draftConflict=true;
+  protectionNotice("Recovery data could not be read. It has not been overwritten. New rides are blocked to protect it.","No se pudieron leer los datos de recuperación. No se sobrescribieron. Se bloquearon nuevas rodadas para protegerlos.");
+ }
+}
+function removeSavedDraft(){
+ try{
+  if(localStorage.getItem(ACTIVE_KEY)===expectedDraft)localStorage.removeItem(ACTIVE_KEY);
+  expectedDraft=null;activeRideId=null;
+ }catch(e){
+  // On next load, the matching History ID prevents duplicate saves.
+  protectionNotice("Ride saved to History. Recovery cleanup will be retried on reload.","Rodada guardada en Historial. Se reintentará limpiar el respaldo al recargar.");
+ }
+}
+window.addEventListener("storage",e=>{
+ if(e.key===ACTIVE_KEY&&e.newValue!==expectedDraft&&rideIsActive())conflictStop();
+});
+
+// Screen wake lock: retry while a ride is active and the document is visible.
+// A screen lock is not a background location service.
+let rideWakeLock=null,wakeRequestPending=false,wakeNextAttempt=0,wakeGeneration=0;
+const rideIsActive=()=>state==="riding"||state==="paused";
+const wakeWanted=()=>rideIsActive()&&!recoveredAt&&!pendingEnd&&!draftConflict&&document.visibilityState==="visible";
+function screenNotice(en="",es=""){
+ const el=$("screenStatus");el.textContent=rideText(en,es);el.classList.toggle("hidden",!en);
+}
+async function requestRideWakeLock(){
+ if(window.MoveNative)return; // FLAG_KEEP_SCREEN_ON is owned by the Activity.
+
+ if(!wakeWanted()||rideWakeLock||wakeRequestPending||Date.now()<wakeNextAttempt)return;
+ if(!navigator.wakeLock){screenNotice("Automatic screen wake lock is unavailable on this device.","El bloqueo automático de pantalla activa no está disponible en este dispositivo.");return;}
+ const generation=wakeGeneration;
+ wakeRequestPending=true;wakeNextAttempt=Date.now()+5000;
+ try{
+  const lock=await navigator.wakeLock.request("screen");
+  if(generation!==wakeGeneration||!wakeWanted()||lock.released){await lock.release();return;}
+  rideWakeLock=lock;screenNotice();
+  lock.addEventListener("release",()=>{
+   if(rideWakeLock===lock){rideWakeLock=null;if(wakeWanted())screenNotice("Restoring screen wake lock…","Restableciendo pantalla activa…");}
+  });
+ }catch(err){
+  if(wakeWanted()&&generation===wakeGeneration)screenNotice("Screen wake lock unavailable; MOVE will retry automatically.","No se pudo mantener la pantalla activa; MOVE reintentará automáticamente.");
+ }finally{wakeRequestPending=false;}
+}
+function releaseRideWakeLock(){
+ wakeGeneration++;wakeNextAttempt=0;
+ const lock=rideWakeLock;rideWakeLock=null;
+ if(lock)lock.release().catch(()=>{});
+ screenNotice();
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"){
+  wakeNextAttempt=0;requestRideWakeLock();maintainGPS();
+ }else if(rideIsActive())checkpoint(true);
+});
+window.addEventListener("pageshow",()=>{wakeNextAttempt=0;requestRideWakeLock();maintainGPS();});
+window.addEventListener("pagehide",()=>{checkpoint(true);releaseRideWakeLock();});
+
+function readRides(){
+ try {
+  return strictRides();
+ }catch(e){
+  storageAvailable=false;
+  return [];
+ }
+}
+
+function saveRide(){
+ const ride={
+  id:activeRideId,
+  start:startedAt,
+  end:finishedAt,
+  ridingMs,distanceM,gainM,
+  route:route.slice(),
+  nativeGPS:{samples:nativeSamples,maxGapMs:nativeMaxGap,processingVersion:3,...nativeStats}
+ };
+ try {
+  const rides=strictRides();
+  if(!rides.some(r=>r.id===ride.id))rides.unshift(ride);
+  localStorage.setItem(STORE_KEY,JSON.stringify(rides));
+  return true;
+ }catch(e){
+  storageAvailable=false;
+  return false;
+ }
+}
+
+function escapeXml(s){
+ return String(s)
+  .replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;");
+}
+
+function exportGPX(ride){
+ const pts=ride.route.filter(p=>
+  Number.isFinite(p.lat)&&Number.isFinite(p.lon)
+ );
+ if(!pts.length){
+  alert("This ride has no GPS points to export.");
+  return;
+ }
+ const xml='<?xml version="1.0" encoding="UTF-8"?>\n'+
+ '<gpx version="1.1" creator="MOVE by A1SC" xmlns="http://www.topografix.com/GPX/1/1">'+
+ '<metadata><name>'+
+ escapeXml("MOVE ride "+new Date(ride.start).toLocaleString())+
+ '</name></metadata><trk><name>MOVE Ride</name>'+
+ pts.reduce((out,p,i)=>out+
+ (i===0||p.break?'<trkseg>':'')+
+ '<trkpt lat="'+p.lat+'" lon="'+p.lon+'">'+
+ (Number.isFinite(p.alt)?'<ele>'+p.alt+'</ele>':'')+
+ '<time>'+new Date(p.t).toISOString()+'</time></trkpt>'+
+ ((i===pts.length-1||pts[i+1].break)?'</trkseg>':''),'')+
+ '</trk></gpx>';
+ if(window.MoveNative){
+  const name="MOVE-"+new Date(ride.start).toISOString().slice(0,10)+"-"+ride.id+".gpx";
+  alert(MoveNative.exportGpx(name,xml)==="ok"?rideText("GPX saved to Downloads.","GPX guardado en Descargas."):rideText("GPX export failed.","Falló la exportación GPX."));return;
+ }
+ const blob=new Blob([xml],{type:"application/gpx+xml"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="MOVE-"+new Date(ride.start).toISOString().slice(0,10)+"-"+ride.id+".gpx";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function routeSVG(points){
+ const good=points.filter(p=>
+  Number.isFinite(p.lat)&&Number.isFinite(p.lon)
+ );
+ if(!good.length)
+  return '<p class="note">No accurate GPS route points were recorded.</p>';
+
+ const lats=good.map(p=>p.lat);
+ const lons=good.map(p=>p.lon);
+ const minLat=Math.min(...lats),maxLat=Math.max(...lats);
+ const midLat=(minLat+maxLat)/2;
+ const cos=Math.max(.01,Math.cos(midLat*Math.PI/180));
+ const minLon=Math.min(...lons),maxLon=Math.max(...lons);
+ const dx=Math.max((maxLon-minLon)*cos,.00001);
+ const dy=Math.max(maxLat-minLat,.00001);
+ const scale=Math.min(290/dx,230/dy);
+ const w=(maxLon-minLon)*cos*scale;
+ const h=(maxLat-minLat)*scale;
+ const ox=(320-w)/2,oy=(260-h)/2;
+ const xy=p=>[
+  (ox+(p.lon-minLon)*cos*scale).toFixed(1),
+  (oy+(maxLat-p.lat)*scale).toFixed(1)
+ ];
+ let segments=[],current=[];
+ good.forEach(p=>{
+  if(p.break&&current.length){
+   segments.push(current);
+   current=[];
+  }
+  current.push(xy(p).join(','));
+ });
+ if(current.length)segments.push(current);
+ const lines=segments.map(seg=>
+  '<polyline points="'+seg.join(' ')+
+  '" fill="none" stroke="#ff279b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+ ).join('');
+ const first=xy(good[0]);
+ const last=xy(good[good.length-1]);
+ return '<div class="routeBox"><svg viewBox="0 0 320 260" role="img" aria-label="GPS route outline, north is up">'+
+ '<text x="8" y="18" fill="#aab6d0" font-size="11">N ↑ · GPS outline (not a street map)</text>'+
+ lines+
+ '<circle cx="'+first[0]+'" cy="'+first[1]+'" r="5" fill="#48d99d" stroke="#fff" stroke-width="1.5"/>'+
+ '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="5" fill="#ff279b" stroke="#fff" stroke-width="1.5"/></svg></div>'+
+ '<p class="note">Green = start · Pink = finish · '+good.length+
+ ' GPS points. Breaks represent pauses or interrupted GPS.</p>';
+}
+
+const GHOST_PACE_KEY="a1sc_move_ghost_target_kmh_v1";
+let ghostTargetKmh=25;
+let manualGhostTargetKmh=25;
+let ghostTargetMode="manual";
+try {
+ const stored=Number(localStorage.getItem(GHOST_PACE_KEY));
+ if(Number.isFinite(stored)&&stored>=1&&stored<=80)ghostTargetKmh=stored;
+}catch(e){}
+manualGhostTargetKmh=ghostTargetKmh;
+$("ghostTarget").value=String(ghostTargetKmh);
+$("ghostTarget").addEventListener("change",()=>{
+ const value=Number($("ghostTarget").value)/(units==="metric"?1:MPH);
+ if(!Number.isFinite(value)||value<1||value>80){
+  updateGhostTargetLabel();
+  return;
+ }
+ ghostTargetKmh=value;
+ ghostTargetMode="override";
+ if(!ghostRideId){
+  manualGhostTargetKmh=value;
+  ghostTargetMode="manual";
+  try{localStorage.setItem(GHOST_PACE_KEY,String(value));}catch(e){}
+ }
+ updateGhostTargetLabel();
+ renderGhostPace();
+ renderGhost();
+});
+
+function translateGhostStatic(){
+ if(!MOVE_RIDE_ES)return;
+ const section=$("partner");
+ const labels={
+  "GHOST ROUTE · BLUE = YOU · PINK = GHOST":"RUTA GHOST · AZUL = TÚ · ROSA = GHOST",
+  "REFERENCE RIDE":"RODADA DE REFERENCIA",
+  "Reference ride details":"Detalles de la rodada de referencia",
+  "Start Ride":"Iniciar rodada",
+  "Pause":"Pausar",
+  "Finish":"Finalizar",
+  "BLUE = YOU":"AZUL = TÚ",
+  "PINK = GHOST":"ROSA = GHOST"
+ };
+ section.querySelectorAll(".label,summary,button,svg text").forEach(el=>{
+  const key=el.textContent.trim();
+  if(labels[key])el.textContent=labels[key];
+ });
+ document.querySelector('[data-page="partner"]').textContent="Ghost";
+}
+function updateGhostTargetLabel(){
+ const factor=units==="metric"?1:MPH;
+ $("ghostTarget").value=String(Number((ghostTargetKmh*factor).toFixed(1)));
+ $("ghostTarget").min=units==="metric"?"1":"0.6";
+ $("ghostTarget").max=units==="metric"?"80":"49.7";
+ $("ghostTarget").step=units==="metric"?"0.5":"0.5";
+ $("ghostTargetLabel").textContent=ghostText("GHOST TARGET SPEED","VELOCIDAD OBJETIVO GHOST")+" ("+(units==="metric"?"km/h":"mph")+")";
+ $("ghostMetricBtn").classList.toggle("active",units==="metric");
+ $("ghostImperialBtn").classList.toggle("active",units==="imperial");
+ $("ghostTargetSource").textContent=ghostTargetMode==="reference"?
+  ghostText("Calculated from selected ride · Tap to override","Calculada de la rodada seleccionada · Toca para cambiar"):
+  ghostTargetMode==="override"?
+  ghostText("Manual override for selected ride · original ride unchanged","Ajuste manual · la rodada original no cambia"):
+  ghostText("Manual target · saved for future rides","Objetivo manual · guardado para próximas rodadas");
+}
+
+function syncGhostTarget(){
+ const ride=ghostRideId?readRides().find(r=>r.id===ghostRideId):null;
+ const speed=ride&&Number(ride.ridingMs)>0&&Number(ride.distanceM)>0?
+  (Number(ride.distanceM)/Number(ride.ridingMs)*3600):NaN;
+ if(ride&&Number.isFinite(speed)&&speed>=1&&speed<=80){
+  ghostTargetKmh=speed;
+  ghostTargetMode="reference";
+ }else{
+  ghostTargetKmh=manualGhostTargetKmh;
+  ghostTargetMode="manual";
+ }
+ updateGhostTargetLabel();
+ renderGhostPace();
+}
+
+function renderGhostPace(){
+ const active=state==="riding"||state==="paused";
+ const elapsed=active?elapsedAt():0;
+ const ghostKm=ghostTargetKmh*elapsed/3600000;
+ const youKm=active?distanceM/1000:0;
+ const factor=units==="metric"?1:MPH;
+ const suffix=units==="metric"?"km":"mi";
+ const maxKm=Math.max(1,Math.ceil(Math.max(youKm,ghostKm)*factor*1.1)/factor);
+ const xpos=km=>20+280*Math.min(1,km/maxKm);
+ $("ghostYouDot").setAttribute("cx",xpos(youKm).toFixed(1));
+ $("ghostTargetDot").setAttribute("cx",xpos(ghostKm).toFixed(1));
+ $("ghostAxis").textContent="0 – "+(maxKm*factor).toFixed(1)+" "+suffix;
+ if(!active){$("ghostStats").textContent=ghostText("Preview only · Start Ride to compare your progress.","Vista previa · Inicia una rodada para comparar tu avance.");return;}
+ const difference=youKm-ghostKm;
+ const gapText=Math.abs(difference)<.005?"Level with Ghost":
+  (Math.abs(difference)*factor).toFixed(2)+" "+suffix+" "+(difference>0?"ahead":"behind");
+ $("ghostStats").textContent=
+  ghostText("You: ","Tú: ")+(youKm*factor).toFixed(2)+" "+suffix+" · Ghost: "+(ghostKm*factor).toFixed(2)+
+  " "+suffix+" · "+gapText+ghostText(" · Target "," · Objetivo ")+(ghostTargetKmh*factor).toFixed(1)+(units==="metric"?" km/h":" mph")+
+  (state==="paused"?" · Manually paused":"");
+}
+
+const GHOST_KEY="a1sc_move_ghost_reference_v1";
+let ghostRideId=null;
+try { ghostRideId=localStorage.getItem(GHOST_KEY); } catch(e) {}
+
+// Ghost Route: replay the reference GPS samples by their recorded timestamps.
+// No new ride data is stored; the reference is read from existing History.
+let ghostMap=null,ghostPath=null,ghostLiveMarker=null,ghostReplayMarker=null;
+let ghostFollow=true,ghostMapRideId=null,ghostMapReady=false;
+const ghostValidPoints=ride=>(Array.isArray(ride?.route)?ride.route:[])
+ .filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Number.isFinite(p.t))
+ .sort((a,b)=>a.t-b.t);
+function ghostAtTime(points,ms){
+ if(!points.length)return null;
+ const target=points[0].t+ms;
+ if(target<=points[0].t)return points[0];
+ for(let i=1;i<points.length;i++){
+  const b=points[i],a=points[i-1];
+  if(target<=b.t){
+   if(b.break||b.t<=a.t)return a;
+   const f=(target-a.t)/(b.t-a.t);
+   return {lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f};
+  }
+ }
+ return points[points.length-1];
+}
+function ghostDist(a,b){
+ const r=6371000,lat1=a.lat*Math.PI/180,lat2=b.lat*Math.PI/180;
+ const dlat=(b.lat-a.lat)*Math.PI/180,dlon=(b.lon-a.lon)*Math.PI/180;
+ const h=Math.sin(dlat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dlon/2)**2;
+ return 2*r*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+}
+function ghostDist(a,b){
+ const r=6371000,lat1=a.lat*Math.PI/180,lat2=b.lat*Math.PI/180;
+ const dlat=(b.lat-a.lat)*Math.PI/180,dlon=(b.lon-a.lon)*Math.PI/180;
+ const h=Math.sin(dlat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dlon/2)**2;
+ return 2*r*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+}
+// Find the nearest point on a saved route segment, not just the nearest GPS sample.
+// Breaks and large gaps are never bridged. A 40 m corridor avoids false lead/lag.
+function ghostMatchPosition(points,live){
+ if(!live||points.length<2)return null;
+ const rad=Math.PI/180,R=6371000;
+ let best=null,cumulative=0;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  const segment=ghostDist(a,b);
+  const valid=!b.break&&b.t>a.t&&b.t-a.t<=30000&&segment<=300;
+  if(valid){
+   const cos=Math.cos((a.lat+b.lat)/2*rad);
+   const vx=(b.lon-a.lon)*rad*R*cos,vy=(b.lat-a.lat)*rad*R;
+   const wx=(live.lon-a.lon)*rad*R*cos,wy=(live.lat-a.lat)*rad*R;
+   const f=Math.max(0,Math.min(1,(wx*vx+wy*vy)/Math.max(1,vx*vx+vy*vy)));
+   const off=Math.hypot(wx-f*vx,wy-f*vy);
+   if(!best||off<best.off){best={off,dist:cumulative+f*segment,refMs:(a.t-points[0].t)+f*(b.t-a.t)};}
+  }
+  if(valid)cumulative+=segment;
+ }
+ return best&&best.off<=40?best:null;
+}
+function ghostReferenceDistance(points,elapsed){
+ let total=0;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  if(b.t<=a.t||b.break||b.t-a.t>30000)continue;
+  const segment=ghostDist(a,b);
+  if(segment>300)continue;
+  const start=a.t-points[0].t,end=b.t-points[0].t;
+  if(elapsed<=start)break;
+  total+=segment*Math.min(1,Math.max(0,(elapsed-start)/(end-start)));
+  if(elapsed<end)break;
+ }
+ return total;
+}
+function ghostOfflineSvg(points,ghost,live){
+ const lats=points.map(p=>p.lat),lons=points.map(p=>p.lon);
+ if(live){lats.push(live.lat);lons.push(live.lon)}
+ const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+ const cos=Math.max(.01,Math.cos((minLat+maxLat)/2*Math.PI/180));
+ const dx=Math.max((maxLon-minLon)*cos,.00001),dy=Math.max(maxLat-minLat,.00001);
+ const scale=Math.min(290/dx,260/dy),ox=(320-(maxLon-minLon)*cos*scale)/2,oy=(300-(maxLat-minLat)*scale)/2;
+ const xy=p=>[(ox+(p.lon-minLon)*cos*scale).toFixed(1),(oy+(maxLat-p.lat)*scale).toFixed(1)];
+ let paths=[],cur=[];
+ points.forEach(p=>{if(p.break&&cur.length){paths.push(cur);cur=[]}cur.push(xy(p).join(','))});
+ if(cur.length)paths.push(cur);
+ const lines=paths.map(seg=>'<polyline points="'+seg.join(' ')+'" fill="none" stroke="#ff279b" stroke-width="3"/>').join('');
+ const dot=(p,color,r)=>p?'<circle cx="'+xy(p)[0]+'" cy="'+xy(p)[1]+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="2"/>':'';
+ return '<svg viewBox="0 0 320 300" role="img" aria-label="Offline GPS route comparison">'+
+ '<rect width="320" height="300" fill="#101728"/>'+lines+dot(ghost,'#ff279b',7)+dot(live,'#315fe8',9)+'</svg>';
+}
+let mapLoading=false,mapLoadFailedAt=0;
+function loadOptionalMap(){
+ return; // Native test: no third-party scripts in the privileged WebView.
+
+ if(window.L||mapLoading||navigator.onLine===false||(mapLoadFailedAt&&Date.now()-mapLoadFailedAt<30000))return;
+ mapLoading=true;
+ const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";css.crossOrigin="anonymous";
+ const js=document.createElement("script");js.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";js.crossOrigin="anonymous";js.async=true;
+ js.onload=()=>{mapLoading=false;if(!$('partner').classList.contains('hidden'))renderGhostRoute();};
+ js.onerror=()=>{mapLoading=false;mapLoadFailedAt=Date.now();js.remove();css.remove();};
+ document.head.append(css,js);
+}
+window.addEventListener("online",()=>{if(!$('partner').classList.contains('hidden'))loadOptionalMap();});
+function renderGhostRoute(){
+ const ride=readRides().find(r=>r.id===ghostRideId);
+ const points=ghostValidPoints(ride);
+ const mapEl=$('ghostRouteMap'),fallback=$('ghostRouteFallback'),status=$('ghostRouteStatus');
+ if(points.length<2){
+  mapEl.classList.add('hidden');fallback.textContent=ghostText("Select a ride with at least two GPS points.","Selecciona una rodada con al menos dos puntos GPS.");
+  status.textContent=ghostText("Ghost Pace remains available.","El ritmo Ghost sigue disponible.");return;
+ }
+ const active=state==='riding'||state==='paused';
+ const elapsed=active?elapsedAt():0;
+ const ghost=ghostAtTime(points,elapsed);
+ const live=active&&route.length?route[route.length-1]:null;
+ const nearStart=live&&route.length&&ghostDist(route[0],points[0])<=150;
+ const match=nearStart?ghostMatchPosition(points,live):null;
+ let routeStatus=ghostText(ghostText("Preview only · Start Ride near the saved route’s starting point.","Vista previa · Inicia cerca del punto de salida de la ruta guardada."),"Vista previa · Inicia cerca del punto de salida de la ruta guardada.");
+ if(active){
+  if(!live)routeStatus=ghostText(ghostText("Recording · Waiting for your live GPS position.","Grabando · Esperando tu posición GPS."),"Grabando · Esperando tu posición GPS.");
+  else if(!nearStart)routeStatus=ghostText(ghostText("Route not matched · Your ride started over 150 m from the saved start. Pace mode still works.","Ruta sin coincidencia · Iniciaste a más de 150 m del punto de salida. El modo ritmo sigue funcionando."),"Ruta sin coincidencia · Iniciaste a más de 150 m del punto de salida. El modo ritmo sigue funcionando.");
+  else if(!match)routeStatus=ghostText(ghostText("Off reference route (over 40 m) · Time comparison suspended.","Fuera de la ruta de referencia (más de 40 m) · Comparación de tiempo suspendida."),"Fuera de la ruta de referencia (más de 40 m) · Comparación de tiempo suspendida.");
+  else{
+   const gap=elapsed-match.refMs;
+   const lead=gap<0?ghostText(ghostText("ahead","adelante"),"adelante"):gap>0?ghostText(ghostText("behind","atrás"),"atrás"):ghostText(ghostText("level","al mismo nivel"),"al mismo nivel");
+   routeStatus=ghostText(ghostText("Route matched · ","Ruta coincidente · "),"Ruta coincidente · ")+(Math.abs(gap)<1000?ghostText(ghostText("Level with Ghost","Al nivel de Ghost"),"Al nivel de Ghost"):fmt(Math.abs(gap))+' '+lead)+
+    ghostText(ghostText(" · You "," · Tú ")," · Tú ")+(match.dist/1000).toFixed(2)+' km / Ghost '+(ghostReferenceDistance(points,elapsed)/1000).toFixed(2)+' km';
+   if(state==='paused')routeStatus+=ghostText(ghostText(" · Paused"," · En pausa")," · En pausa");
+  }
+ }
+ status.textContent=routeStatus;
+ const userPoint=nearStart?live:null;
+ if(window.L&&mapEl&&navigator.onLine!==false){
+  mapEl.classList.remove('hidden');fallback.classList.add('hidden');
+  if(!ghostMap){
+   ghostMap=L.map(mapEl,{zoomControl:true});
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(ghostMap);
+  }
+  if(ghostMapRideId!==ride.id){
+   if(ghostPath)ghostMap.removeLayer(ghostPath);
+   ghostPath=L.polyline(points.map(p=>[p.lat,p.lon]),{color:'#ff279b',weight:4}).addTo(ghostMap);
+   ghostMap.fitBounds(ghostPath.getBounds(),{padding:[20,20]});ghostMapRideId=ride.id;
+  }
+  if(!ghostReplayMarker)ghostReplayMarker=L.circleMarker([ghost.lat,ghost.lon],{radius:9,color:'white',weight:2,fillColor:'#ff279b',fillOpacity:1}).addTo(ghostMap);
+  ghostReplayMarker.setLatLng([ghost.lat,ghost.lon]);
+  if(userPoint){
+   if(!ghostLiveMarker)ghostLiveMarker=L.circleMarker([userPoint.lat,userPoint.lon],{radius:11,color:'white',weight:2,fillColor:'#315fe8',fillOpacity:1}).addTo(ghostMap);
+   ghostLiveMarker.setLatLng([userPoint.lat,userPoint.lon]);
+   if(ghostFollow)ghostMap.panTo([userPoint.lat,userPoint.lon],{animate:false});
+  }else if(ghostLiveMarker){ghostMap.removeLayer(ghostLiveMarker);ghostLiveMarker=null;}
+  setTimeout(()=>ghostMap&&ghostMap.invalidateSize(),0);
+ }else{
+  mapEl.classList.add('hidden');fallback.classList.remove('hidden');
+  fallback.innerHTML=ghostOfflineSvg(points,ghost,userPoint);
+ }
+}
+$('ghostFollow').onclick=()=>{ghostFollow=!ghostFollow;$('ghostFollow').textContent=ghostText(ghostText("Follow my position: ","Seguir mi posición: "),"Seguir mi posición: ")+(ghostFollow?'ON':'OFF');renderGhostRoute()};
+
+function renderGhost(){
+ const select=$("ghostRideSelect"), preview=$("ghostPreview");
+ const rides=readRides().filter(r=>Array.isArray(r.route)&&r.route.some(p=>
+  Number.isFinite(p.lat)&&Number.isFinite(p.lon)));
+ select.replaceChildren();
+ const placeholder=document.createElement("option");
+ placeholder.value="";
+ placeholder.textContent=rides.length?ghostText("Choose a saved GPS ride","Selecciona una rodada GPS guardada"):ghostText("No GPS rides available","No hay rodadas GPS disponibles");
+ select.appendChild(placeholder);
+ rides.forEach(ride=>{
+  const option=document.createElement("option");
+  option.value=ride.id;
+  option.textContent=new Date(ride.start).toLocaleString()+" · "+
+   (ride.distanceM/1000).toFixed(2)+" km";
+  select.appendChild(option);
+ });
+ if(!rides.some(r=>r.id===ghostRideId))ghostRideId=null;
+ select.value=ghostRideId||"";
+ const ride=rides.find(r=>r.id===ghostRideId);
+ if(!ride){
+  renderGhostRoute();
+  preview.textContent=rides.length?ghostText("No reference selected. Ghost Pace works without one.","Sin referencia seleccionada. El ritmo Ghost funciona sin ella."):
+   ghostText("No saved GPS route yet. Ghost Pace is ready without one.","Aún no hay rutas GPS guardadas. El ritmo Ghost está disponible.");
+  return;
+ }
+ preview.replaceChildren();
+ const details=document.createElement("p");
+ details.className="note";
+ details.textContent=ghostText("Selected Ghost · ","Ghost seleccionado · ")+new Date(ride.start).toLocaleString()+
+  " · "+(ride.distanceM/1000).toFixed(2)+" km · Riding "+fmt(ride.ridingMs);
+ preview.appendChild(details);
+ const outline=document.createElement("div");
+ outline.innerHTML=routeSVG(ride.route);
+ preview.appendChild(outline);
+ const info=document.createElement("p");
+ info.className="note";
+ info.textContent=ghostTargetMode==="reference"?
+  ghostText("Ghost Pace target calculated from this ride’s distance and riding time. Route replay is available above.","Objetivo Ghost calculado con la distancia y el tiempo pedaleado. Puedes ver la ruta arriba."):
+  ghostText("This ride has no usable average speed, or you adjusted the target manually. Route replay is available above.","Esta rodada no tiene velocidad promedio utilizable, o ajustaste el objetivo manualmente. Puedes ver la ruta arriba.");
+ preview.appendChild(info);
+ renderGhostRoute();
+}
+
+$("ghostRideSelect").onchange=()=>{
+ ghostRideId=$("ghostRideSelect").value||null;
+ try {
+  if(ghostRideId)localStorage.setItem(GHOST_KEY,ghostRideId);
+  else localStorage.removeItem(GHOST_KEY);
+ }catch(e){ alert("Ghost selection could not be saved in browser storage."); }
+ syncGhostTarget();
+ renderGhost();
+};
+
+function historyAverageSpeed(ride){
+ const distance=Number(ride.distanceM);
+ const riding=Number(ride.ridingMs);
+ if(!Number.isFinite(distance)||!Number.isFinite(riding)||riding<=0||distance<0){
+  return "—";
+ }
+ const kmh=distance/riding*3600;
+ return (kmh*(units==="metric"?1:MPH)).toFixed(1)+
+  (units==="metric"?" km/h":" mph");
+}
+
+function translateHistoryStatic(){
+ if(!MOVE_RIDE_ES)return;
+ const section=$("history");
+ section.querySelector("h1").textContent="Historial de rodadas";
+ section.querySelector("p.note").textContent="Las rodadas finalizadas se guardan únicamente en este dispositivo y navegador. Exporta archivos GPX para conservar copias de respaldo.";
+ const nav=document.querySelector('[data-page="history"]');
+ if(nav)nav.textContent="Historial";
+}
+
+function renderHistory(){
+ const rides=readRides();
+ const list=$("historyList");
+ const detail=$("rideDetail");
+ // Keep the single detail panel alive while rebuilding the ride list.
+ list.after(detail);
+ list.replaceChildren();
+ if(!rides.length){
+  list.textContent=historyText("No finished rides saved yet. Start and finish a test ride to create one.","Aún no hay rodadas guardadas. Inicia y finaliza una rodada de prueba para crear una.");
+  detail.classList.add("hidden");
+  return;
+ }
+ rides.forEach(ride=>{
+  const b=document.createElement("button");
+  b.className="historyItem";
+  b.dataset.rideId=String(ride.id);
+  const date=historyDate(ride.start);
+  const dist=(ride.distanceM/1000*(units==="metric"?1:MPH)).toFixed(2);
+  b.innerHTML='<strong></strong><br><small></small>';
+  b.querySelector('strong').textContent=date;
+  b.querySelector('small').textContent=
+   dist+(units==="metric"?" km":" mi")+
+   historyText(" · Avg "," · Prom. ")+historyAverageSpeed(ride)+
+   historyText(" · Riding "," · En movimiento ")+fmt(ride.ridingMs)+
+   " · "+ride.route.length+historyText(" GPS points"," puntos GPS");
+  b.onclick=()=>{
+   selectedRideId=ride.id;
+   renderHistoryDetail(ride);
+   detail.scrollIntoView({block:"start",behavior:"auto"});
+  };
+  list.appendChild(b);
+ });
+ const selected=rides.find(r=>r.id===selectedRideId);
+ if(selected)renderHistoryDetail(selected);
+ else detail.classList.add("hidden");
+}
+
+function renderHistoryDetail(ride){
+ const detail=$("rideDetail");
+ const list=$("historyList");
+ const row=Array.from(list.querySelectorAll(".historyItem")).find(b=>b.dataset.rideId===String(ride.id));
+ if(row)list.insertBefore(detail,row);
+ else list.after(detail);
+ detail.classList.remove("hidden");
+ detail.replaceChildren();
+ const map=document.createElement("div");
+ map.innerHTML=routeSVG(ride.route);
+ detail.appendChild(map);
+ const title=document.createElement("h2");
+ title.textContent=historyDate(ride.start);
+ detail.appendChild(title);
+ const stats=document.createElement("p");
+ stats.className="note";
+ const dist=(ride.distanceM/1000*(units==="metric"?1:MPH)).toFixed(2);
+ stats.textContent=
+  historyText("Distance ","Distancia ")+dist+(units==="metric"?" km":" mi")+
+  historyText(" · Average speed "," · Velocidad promedio ")+historyAverageSpeed(ride)+
+  historyText(" · Riding "," · En movimiento ")+fmt(ride.ridingMs)+
+  historyText(" · Elapsed "," · Tiempo total ")+fmt(ride.end-ride.start)+
+  historyText(" · Elevation gain "," · Desnivel positivo ")+Math.round((Number(ride.gainM)||0)*(units==="metric"?1:3.280839895))+ (units==="metric"?" m":" ft");
+ detail.appendChild(stats);
+ if(ride.nativeGPS){const diag=document.createElement("p");diag.className="note";
+  diag.textContent=historyText("Native GPS samples: ","Muestras GPS nativas: ")+ride.nativeGPS.samples+
+  historyText(" · Largest interval between fixes: "," · Mayor intervalo entre muestras: ")+(ride.nativeGPS.maxGapMs/1000).toFixed(1)+" s";
+  detail.appendChild(diag);
+  if(ride.nativeGPS.processingVersion===3){
+   const q=ride.nativeGPS;const quality=document.createElement("p");quality.className="note";
+   quality.textContent=historyText("Usable fixes: ","Muestras útiles: ")+q.usable+
+    historyText(" · Moderate accuracy: "," · Precisión moderada: ")+q.moderate+
+    historyText(" · Poor accuracy: "," · Precisión baja: ")+q.accuracy+
+    historyText(" · Position jumps: "," · Saltos de posición: ")+q.jump+
+    historyText(" · Invalid/duplicate: "," · Inválidas/duplicadas: ")+q.invalid+
+    historyText(" · Unusable GPS gaps: "," · Interrupciones GPS: ")+q.gaps+
+    historyText(" · Longest usable-fix interval: "," · Mayor intervalo útil: ")+(q.maxUsableGapMs/1000).toFixed(1)+" s"+
+    (q.routeLimit?historyText(" · Route preview limit reached; raw GPS retained."," · Límite de vista de ruta; GPS original conservado."):"");
+   detail.appendChild(quality);
+  }
+ }
+ const actions=document.createElement("div");
+ actions.className="historyActions";
+ const exportBtn=document.createElement("button");
+ exportBtn.textContent=historyText("Export GPX","Exportar GPX");
+ exportBtn.onclick=()=>exportGPX(ride);
+ const deleteBtn=document.createElement("button");
+ deleteBtn.textContent=historyText("Delete ride","Eliminar rodada");
+ deleteBtn.onclick=()=>confirmMoveRideDelete(()=>{
+  try{
+   localStorage.setItem(STORE_KEY,JSON.stringify(
+    strictRides().filter(r=>r.id!==ride.id)
+   ));
+   if(window.MoveNative&&ride.nativeGPS?.processingVersion===3&&MoveNative.deleteDiagnostics(ride.id)!=="ok")
+    alert(historyText("Ride removed from History, but raw GPS cleanup failed.","Rodada eliminada del historial, pero no se pudo limpiar el GPS original."));
+   selectedRideId=null;
+   renderHistory();
+  }catch(e){
+   alert(historyText("Unable to delete ride from browser storage.","No se pudo eliminar la rodada del almacenamiento del navegador."));
+  }
+ });
+ actions.append(exportBtn);
+ if(window.MoveNative&&ride.nativeGPS?.processingVersion===3){
+  const rawBtn=document.createElement("button");
+  rawBtn.textContent=historyText("Export GPS diagnostics","Exportar diagnóstico GPS");
+  rawBtn.onclick=()=>{
+   const result=MoveNative.exportDiagnostics(ride.id);
+   alert(result==="ok"?historyText("GPS diagnostics saved to Downloads. Contains your location history; share only if you choose.","Diagnóstico GPS guardado en Descargas. Contiene tu historial de ubicación; compártelo solo si lo deseas."):historyText("Diagnostics export failed or is unavailable.","No se pudo exportar el diagnóstico o no está disponible."));
+  };
+  actions.appendChild(rawBtn);
+ }
+ actions.appendChild(deleteBtn);
+ detail.appendChild(actions);
+}
+
+function haversine(a,b){
+ const rad=Math.PI/180,R=6371000;
+ const dLat=(b.latitude-a.latitude)*rad;
+ const dLon=(b.longitude-a.longitude)*rad;
+ const x=Math.sin(dLat/2)**2+
+ Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*
+ Math.sin(dLon/2)**2;
+ return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+
+function reset(){
+ ridingMs=0;distanceM=0;gainM=0;
+ currentKmh=0;moving=false;
+ lastFix=null;lastFixAt=0;lastReceivedAt=0;
+ candidateSince=0;candidateMoving=null;
+ lastAltitude=null;altitudeBuffer=0;
+ altitudeSamples=[];climbAnchor=null;
+ route=[];routeBreak=true;
+ $("accuracy").textContent=rideText("Waiting","Esperando");
+}
+
+function render(){
+ const factor=units==="metric"?1:MPH;
+ $("speed").textContent=(currentKmh*factor).toFixed(1);
+ $("average").textContent=ridingMs>0?
+ (distanceM/(ridingMs/1000)*3.6*factor).toFixed(1):"0.0";
+ $("distance").textContent=(distanceM/1000*factor).toFixed(2);
+ $("elevation").textContent=Math.round(gainM*(units==="metric"?1:3.280839895));
+ $("elevationUnit").textContent=units==="metric"?"m":"ft";
+ $("speedUnit").textContent=units==="metric"?"km/h":"mph";
+ $("avgUnit").textContent=units==="metric"?"km/h":"mph";
+ $("distanceUnit").textContent=units==="metric"?"km":"mi";
+ $("metricBtn").classList.toggle("active",units==="metric");
+ $("imperialBtn").classList.toggle("active",units==="imperial");
+ $("status").textContent=state==="riding"?
+  (gpsHealth!=="tracking"?rideText(gpsHealth==="permission"?"GPS ACCESS":"GPS SEARCH",gpsHealth==="permission"?"PERMISO GPS":"BUSCANDO GPS"):
+   moving?rideText("RIDING","PEDALEANDO"):rideText("AUTO PAUSED","PAUSA AUTOMÁTICA")):
+  (MOVE_RIDE_ES?({ready:"LISTO",paused:"EN PAUSA",finished:"FINALIZADO"}[state]||state.toUpperCase()):state.toUpperCase());
+ $("control").textContent=rideText("Start Ride","Iniciar rodada");
+ $("control").disabled=state==="riding"||state==="paused"||draftConflict;
+ $("pause").disabled=state==="ready"||state==="finished"||!!pendingEnd||draftConflict;
+ $("pause").textContent=state==="paused"?rideText("Resume","Reanudar"):rideText("Pause","Pausar");
+ $("finish").disabled=state==="ready"||state==="finished"||draftConflict;
+  $("finish").textContent=pendingEnd?rideText("Retry Finish","Reintentar guardar"):rideText("Finish","Finalizar");
+ $("ghostFinish").textContent=$("finish").textContent;
+ $("ghostStart").disabled=$("control").disabled;
+ $("ghostPause").disabled=$("pause").disabled;
+ $("ghostPause").textContent=state==="paused"?ghostText("Resume","Reanudar"):ghostText("Pause","Pausar");
+ $("ghostFinish").disabled=$("finish").disabled;
+ $("ghostRideStatus").textContent=state==="riding"?ghostText("Recording ride · GPS status: ","Grabando rodada · Estado GPS: ")+$("status").textContent:
+  state==="paused"?(pendingEnd||recoveredAt?$("rideProtection").textContent:ghostText("Manually paused · elapsed time continues","Pausa manual · el tiempo total sigue avanzando")):
+  state==="finished"?$("message").textContent:ghostText("Ready to record a ride.","Listo para grabar una rodada.");
+}
+
+$("metricBtn").onclick=()=>{
+ units="metric";
+ if(rideIsActive())checkpoint(true);
+ updateGhostTargetLabel();
+ renderGhostPace();
+ renderHistory();
+ render();
+};
+$("imperialBtn").onclick=()=>{
+ units="imperial";
+ if(rideIsActive())checkpoint(true);
+ updateGhostTargetLabel();
+ renderGhostPace();
+ renderHistory();
+ render();
+};
+
+$("ghostMetricBtn").onclick=()=>$("metricBtn").click();
+$("ghostImperialBtn").onclick=()=>$("imperialBtn").click();
+$("ghostStart").onclick=()=>$("control").click();
+$("ghostPause").onclick=()=>$("pause").click();
+$("ghostFinish").onclick=()=>$("finish").click();
+
+function stopGPS(){
+ session++;
+ if(watchId!==null){
+  try{navigator.geolocation.clearWatch(watchId);}catch(e){}
+  watchId=null;
+ }
+ gpsWatchSince=0;gpsLastCallback=0;
+}
+
+function clearMotion(){
+ moving=false;
+ currentKmh=0;
+ candidateSince=0;
+ candidateMoving=null;
+ lastFix=null;
+ lastFixAt=0;
+ lastReceivedAt=0;
+ lastAltitude=null;
+ altitudeBuffer=0;
+ altitudeSamples=[];climbAnchor=null;
+}
+
+function gpsSuccess(pos,nativeReplay=false){
+ if(state!=="riding"||draftConflict||pendingEnd)return;
+ const c=pos.coords,t=pos.timestamp,now=Date.now();
+ // Never use stale, duplicate, non-finite, or out-of-range coordinates.
+ if(!c||!Number.isFinite(t)||t<startedAt||t<=lastAcceptedTimestamp||(!nativeReplay&&(t<gpsWatchSince-1000||now-t>10000||t-now>1000)))return;
+ gpsLastCallback=now;
+ if(!Number.isFinite(c.accuracy)||c.accuracy<0||c.accuracy>35||
+    !Number.isFinite(c.latitude)||Math.abs(c.latitude)>90||!Number.isFinite(c.longitude)||Math.abs(c.longitude)>180){
+  gpsGap("Waiting for accurate GPS · recording remains active.","Esperando GPS preciso · la grabación sigue activa.");
+  if(Number.isFinite(c.accuracy))$("accuracy").textContent=Math.round(c.accuracy)+" m";
+  render();return;
+ }
+ // The next valid fix begins a fresh segment after any data gap.
+ if(lastFixAt&&t-lastFixAt>GPS_FIX_GAP){routeBreak=true;clearMotion();}
+ if(lastFixAt&&t<=lastFixAt)return;
+ $("accuracy").textContent=Math.round(c.accuracy)+" m";
+ gpsHealth="tracking";gpsFailures=0;gpsRetryAt=0;lastAcceptedTimestamp=t;
+ const wasMoving=moving;
+ let step=0,dt=0,derivedSpeed=0;
+ if(lastFix){
+  dt=(t-lastFixAt)/1000;
+  if(dt>0&&dt<=12){
+   step=haversine(lastFix,c);
+   derivedSpeed=step/dt;
+  }
+ }
+
+ if(lastFix&&dt>0&&step>dt*22+10){
+  gpsGap("GPS position jump rejected · acquiring signal.","Salto de posición GPS descartado · buscando señal.");render();return;
+ }
+ const reportedSpeed=
+ Number.isFinite(c.speed)&&c.speed>=0&&c.speed<=22?c.speed:null;
+ const speedMps=reportedSpeed!==null?reportedSpeed:derivedSpeed;
+ const plausible=dt>0&&dt<=12&&step<=dt*22+10;
+ const startThreshold=3.5;
+ const stopThreshold=2.0;
+ const kmh=Math.min(80,Math.max(0,speedMps*3.6));
+
+ lastReceivedAt=now;
+ currentKmh=kmh;
+
+ const wantsMoving=moving?
+ kmh>=stopThreshold:kmh>=startThreshold;
+
+ if(wantsMoving===moving){
+  candidateMoving=null;
+  candidateSince=0;
+ }else{
+  if(candidateMoving!==wantsMoving){
+   candidateMoving=wantsMoving;
+   candidateSince=t;
+  }
+  const delay=wantsMoving?1500:2500;
+  if(t-candidateSince>=delay){
+   moving=wantsMoving;
+   candidateMoving=null;
+   candidateSince=0;
+  }
+ }
+
+ // Accumulate only observed, plausible moving intervals, never wall-clock gaps.
+ if(plausible&&wasMoving&&wantsMoving)ridingMs+=dt*1000;
+ if(c.accuracy<=20&&
+    Number.isFinite(c.latitude)&&
+    Number.isFinite(c.longitude)){
+  const previous=route.length?route[route.length-1]:null;
+  const point={
+   lat:c.latitude,lon:c.longitude,t,
+   alt:Number.isFinite(c.altitude)?c.altitude:null,
+   break:routeBreak
+  };
+  const gap=previous?(t-previous.t)/1000:0;
+  const gapDistance=previous?
+   haversine({latitude:previous.lat,longitude:previous.lon},c):0;
+  if(!previous||(gap>0&&routeBreak)||(gap>=2&&
+     gapDistance>=Math.max(3,c.accuracy*.3)&&
+     gapDistance<=gap*22+10)){
+   if(gap>12)point.break=true;
+   if(route.length<25000){
+    route.push(point);
+    routeBreak=false;
+   }
+  }
+ }
+
+ if(plausible&&c.accuracy<=20&&wasMoving&&wantsMoving){
+  const noiseLimit=Math.max(2,c.accuracy*.3);
+  if(step>noiseLimit&&step<=dt*22+10){
+   distanceM+=step;
+  }
+ }
+
+ // Elevation: horizontal GPS accuracy is not vertical accuracy. Some Android
+ // browsers supply altitude but omit altitudeAccuracy, so do not reject it.
+ // Use a rolling median and a 3 m climb threshold to suppress GPS jitter.
+ if(moving&&c.accuracy<=20&&Number.isFinite(c.altitude)&&
+    (!Number.isFinite(c.altitudeAccuracy)||c.altitudeAccuracy<=35)){
+  const alt=c.altitude;
+  if(lastAltitude!==null&&dt>0&&dt<=12&&Math.abs(alt-lastAltitude)>12){
+   // An implausible vertical jump is likely GPS noise; restart this segment.
+   altitudeSamples=[];
+   climbAnchor=null;
+  }else{
+   altitudeSamples.push(alt);
+   if(altitudeSamples.length>5)altitudeSamples.shift();
+   if(altitudeSamples.length>=3){
+    const sorted=[...altitudeSamples].sort((a,b)=>a-b);
+    const filtered=sorted[Math.floor(sorted.length/2)];
+    if(climbAnchor===null)climbAnchor=filtered;
+    const change=filtered-climbAnchor;
+    if(change>=3){
+     gainM+=change;
+     climbAnchor=filtered;
+    }else if(change<=-3){
+     climbAnchor=filtered;
+    }
+   }
+  }
+  lastAltitude=alt;
+ }else{
+  lastAltitude=null;
+  altitudeSamples=[];
+  climbAnchor=null;
+ }
+
+ lastFix=c;
+ lastFixAt=t;
+ $("message").textContent=moving?
+  rideText("GPS active · Movement detected","GPS activo · Movimiento detectado"):
+  rideText("GPS active · Waiting for movement","GPS activo · Esperando movimiento");
+ render();
+}
+
+function gpsGap(en,es){
+ routeBreak=true;clearMotion();gpsHealth="searching";
+ $("accuracy").textContent=rideText("Searching","Buscando");
+ $("message").textContent=rideText(en,es);
+}
+function scheduleGPSRetry(){
+ stopGPS();gpsFailures++;
+ gpsRetryAt=Date.now()+Math.min(30000,2000*2**Math.min(gpsFailures-1,4));
+}
+function gpsError(error){
+ if(state!=="riding"||draftConflict||pendingEnd)return;
+ gpsLastCallback=Date.now();
+ gpsGap("GPS signal unavailable · reconnecting automatically.","Señal GPS no disponible · reconexión automática.");
+ if(error.code===1){
+  // A denied permission is not a temporary reception fault. Do not repeatedly prompt.
+  stopGPS();gpsPermissionBlocked=true;gpsHealth="permission";gpsPermissionCheckAt=Date.now()+10000;
+  $("message").textContent=rideText("Location access denied. Allow GPS in device/browser settings when safely stopped.","Acceso a ubicación denegado. Permite el GPS en los ajustes del dispositivo/navegador cuando estés detenido.");
+  checkpoint(true);checkGPSPermission();
+ }else scheduleGPSRetry();
+ render();
+}
+function checkGPSPermission(){
+ if(!gpsPermissionBlocked||!navigator.geolocation||!navigator.permissions||gpsPermissionQuery||document.visibilityState!=="visible"||Date.now()<gpsPermissionCheckAt)return;
+ gpsPermissionQuery=true;gpsPermissionCheckAt=Date.now()+10000;
+ const observedSession=session;
+ Promise.resolve().then(()=>navigator.permissions.query({name:"geolocation"})).then(p=>{
+  if(session!==observedSession||state!=="riding")return;
+  if(p.state==="granted"){
+   gpsPermissionBlocked=false;gpsRetryAt=0;startGPS();
+  }
+ }).catch(()=>{}).finally(()=>{gpsPermissionQuery=false;});
+}
+function startGPS(){
+ if(state!=="riding"||draftConflict||pendingEnd||gpsPermissionBlocked||watchId!==null)return;
+ if(!navigator.geolocation){
+  gpsPermissionBlocked=true;gpsHealth="permission";
+  $("message").textContent=rideText("Geolocation not supported.","Este dispositivo no admite geolocalización.");
+  render();return;
+ }
+ const thisSession=++session;
+ gpsWatchSince=Date.now();gpsLastCallback=0;gpsHealth="searching";
+ try{
+  const id=navigator.geolocation.watchPosition(
+   pos=>{if(thisSession===session)gpsSuccess(pos);},
+   error=>{if(thisSession===session)gpsError(error);},
+   {enableHighAccuracy:true,maximumAge:0,timeout:20000}
+  );
+  if(thisSession===session)watchId=id;
+  else navigator.geolocation.clearWatch(id);
+ }catch(e){gpsError({code:e.name==="SecurityError"?1:2});}
+}
+function maintainGPS(now=Date.now()){
+ if(window.MoveNative){nativeSync();return;}
+ if(state!=="riding"||draftConflict||pendingEnd)return;
+ if(gpsPermissionBlocked){checkGPSPermission();return;}
+ if(lastReceivedAt&&now-lastReceivedAt>GPS_FIX_GAP){
+  gpsGap("GPS signal interrupted · recording remains active.","Señal GPS interrumpida · la grabación sigue activa.");
+ }
+ // No callbacks (as distinct from poor-quality fixes): restart a stalled watch.
+ if(watchId!==null&&now-(gpsLastCallback||gpsWatchSince)>GPS_WATCH_SILENCE){
+  gpsGap("GPS session stalled · reconnecting automatically.","Sesión GPS detenida · reconexión automática.");scheduleGPSRetry();
+ }
+ if(watchId===null&&now>=gpsRetryAt)startGPS();
+}
+function stopTracking(){
+ stopGPS();clearMotion();gpsHealth="idle";gpsPermissionBlocked=false;gpsRetryAt=0;gpsFailures=0;gpsPermissionCheckAt=0;lastAcceptedTimestamp=0;
+}
+
+// Native test adapter: replay ordered, durable fixes independently of WebView lifetime.
+let nativeSeq=0,nativeId=null,nativeBusy=false,nativeLatestFix=0,nativeSamples=0,nativeMaxGap=0,nativePriorFix=0;
+function nativeWarning(en,es){protectionNotice(en,es);}
+// Native processing is based only on journal timestamps, never on WebView wall-clock timing.
+// Raw journal is archived in SQLite when History is saved, independently of the route preview.
+const NATIVE_MAX_ACCURACY=35,NATIVE_MAX_SPEED=35,NATIVE_ROUTE_LIMIT=25000;
+let nativeStats,nativeDecisions,nativeDistanceAnchor,nativePreviousSpeed;
+function resetNativeProcessing(){
+ nativeStats={usable:0,moderate:0,accuracy:0,jump:0,invalid:0,gaps:0,maxUsableGapMs:0,routeLimit:0};
+ nativeDecisions=[];nativeDistanceAnchor=null;nativePreviousSpeed=null;
+}
+resetNativeProcessing();
+function nativeBoundary(){routeBreak=true;clearMotion();nativeDistanceAnchor=null;nativePreviousSpeed=null;}
+function nativeFix(pos){
+ const c=pos?.coords,t=pos?.timestamp;
+ if(!c||!Number.isFinite(t)||t<startedAt||t<=lastAcceptedTimestamp||
+    !Number.isFinite(c.latitude)||Math.abs(c.latitude)>90||!Number.isFinite(c.longitude)||Math.abs(c.longitude)>180){nativeStats.invalid++;return "invalid";}
+ // An isolated rejected fix does not clear the last usable position.
+ if(!Number.isFinite(c.accuracy)||c.accuracy<0||c.accuracy>NATIVE_MAX_ACCURACY){nativeStats.accuracy++;return "accuracy";}
+ let dt=lastFixAt?(t-lastFixAt)/1000:0;
+ const step=lastFix?haversine(lastFix,c):0;
+ const reported=Number.isFinite(c.speed)&&c.speed>=0&&c.speed<=NATIVE_MAX_SPEED?c.speed:null;
+ if(dt>0&&dt<=GPS_FIX_GAP/1000){
+  const tolerance=Math.min(15,Math.max(5,(lastFix.accuracy+c.accuracy)*.5));
+  // Allow legitimate fast descents; reject physically implausible or speed-inconsistent jumps.
+  const speedBound=reported!==null&&nativePreviousSpeed!==null?Math.min(NATIVE_MAX_SPEED,Math.max(reported,nativePreviousSpeed)+12):NATIVE_MAX_SPEED;
+  if(step>dt*speedBound+tolerance){nativeStats.jump++;return "jump";}
+ }
+ if(dt>GPS_FIX_GAP/1000){nativeStats.gaps++;nativeBoundary();dt=0;}
+ // The time between usable fixes is diagnostic, including gaps caused by filtering.
+ if(lastUsableNativeAt)nativeStats.maxUsableGapMs=Math.max(nativeStats.maxUsableGapMs,t-lastUsableNativeAt);
+ lastUsableNativeAt=t;
+ nativeStats.usable++;if(c.accuracy>20)nativeStats.moderate++;
+ lastAcceptedTimestamp=t;lastReceivedAt=Date.now();gpsHealth="tracking";
+ const speed=reported!==null?reported:dt>0?step/dt:0;
+ const kmh=Math.min(NATIVE_MAX_SPEED*3.6,Math.max(0,speed*3.6));
+ const wantsMoving=kmh>=(moving?2:3.5);
+ const prevMoving=nativePreviousSpeed!==null&&nativePreviousSpeed*3.6>=(moving?2:3.5);
+ if(wantsMoving===moving){candidateMoving=null;candidateSince=0;}
+ else{
+  if(candidateMoving!==wantsMoving){candidateMoving=wantsMoving;candidateSince=t;}
+  if(t-candidateSince>=(wantsMoving?1500:2500)){moving=wantsMoving;candidateMoving=null;candidateSince=0;}
+ }
+ currentKmh=kmh;
+ if(dt>0&&prevMoving&&wantsMoving){
+  ridingMs+=dt*1000;
+  // Accumulate slow movement across fixes rather than dropping every short one-second step.
+  if(!nativeDistanceAnchor)nativeDistanceAnchor=lastFix;
+  const displacement=haversine(nativeDistanceAnchor,c);
+  const noise=Math.max(2,Math.min(6,c.accuracy*.25));
+  if(displacement>=noise){distanceM+=displacement;nativeDistanceAnchor=c;}
+ }else nativeDistanceAnchor=null;
+ // Thinning does not create breaks. Breaks only come from a manual boundary or actual unusable-fix gap.
+ const prev=route.at(-1);
+ const routeStep=prev?haversine({latitude:prev.lat,longitude:prev.lon},c):0;
+ const keep=!prev||routeBreak||(wantsMoving&&t-prev.t>=2000&&routeStep>=Math.max(2,Math.min(6,c.accuracy*.25)));
+ let reason=c.accuracy>20?"usable_moderate":"usable";
+ if(keep){
+  if(route.length<NATIVE_ROUTE_LIMIT){route.push({lat:c.latitude,lon:c.longitude,t,alt:Number.isFinite(c.altitude)?c.altitude:null,break:routeBreak});routeBreak=false;reason+="_route";}
+  else{nativeStats.routeLimit++;reason+="_limit";}
+ }else reason+="_thinned";
+ // Keep existing conservative elevation filtering; medium accuracy fixes do not add climb.
+ if(moving&&c.accuracy<=20&&Number.isFinite(c.altitude)&&(!Number.isFinite(c.altitudeAccuracy)||c.altitudeAccuracy<=35)){
+  if(lastAltitude!==null&&Math.abs(c.altitude-lastAltitude)>12){altitudeSamples=[];climbAnchor=null;}
+  else{altitudeSamples.push(c.altitude);if(altitudeSamples.length>5)altitudeSamples.shift();
+   if(altitudeSamples.length>=3){const sorted=[...altitudeSamples].sort((a,b)=>a-b);const filtered=sorted[Math.floor(sorted.length/2)];if(climbAnchor===null)climbAnchor=filtered;const change=filtered-climbAnchor;if(change>=3){gainM+=change;climbAnchor=filtered;}else if(change<=-3)climbAnchor=filtered;}}
+  lastAltitude=c.altitude;
+ }else{lastAltitude=null;altitudeSamples=[];climbAnchor=null;}
+ lastFix=c;lastFixAt=t;nativePreviousSpeed=speed;
+ return reason;
+}
+let lastUsableNativeAt=0;
+function nativeSync(){
+ if(nativeBusy)return false;
+ nativeBusy=true;
+ try{
+  const info=JSON.parse(MoveNative.status());
+  if(info.error)throw Error(info.error);
+  const j=info.ride;
+  if(!j)return true;
+  if(nativeId!==j.id){
+   reset();nativeId=j.id;activeRideId=j.id;nativeSeq=0;nativeLatestFix=0;nativeSamples=0;nativeMaxGap=0;nativePriorFix=0;lastUsableNativeAt=0;resetNativeProcessing();
+   startedAt=j.start;finishedAt=0;pendingEnd=0;recoveredAt=0;
+   lastAcceptedTimestamp=0;gpsWatchSince=0;state="riding";gpsHealth="searching";
+  }
+  // Fetch the complete backlog before finalizing. Events are strictly ordered by SQLite sequence.
+  let batch;
+  do{
+   batch=JSON.parse(MoveNative.events(j.id,nativeSeq));
+   if(!Array.isArray(batch))throw Error("Journal read failed");
+   for(const e of batch){
+    if(e.kind==="fix"){
+     state="riding";
+     const t=e.payload.timestamp;
+     if(Number.isFinite(t)&&t>nativePriorFix){if(nativePriorFix)nativeMaxGap=Math.max(nativeMaxGap,t-nativePriorFix);nativePriorFix=t;nativeSamples++;}
+     const reason=nativeFix(e.payload);nativeDecisions.push([e.seq,reason]);
+     if(Number.isFinite(t))nativeLatestFix=Math.max(nativeLatestFix,t);
+    }else if(e.kind==="paused"||e.kind==="riding"||e.kind==="finished"){
+     nativeBoundary();nativePriorFix=0;lastUsableNativeAt=0;state=e.kind==="riding"?"riding":"paused";
+    }
+    nativeSeq=e.seq;
+   }
+  }while(batch.length===500);
+  // Session might have changed while draining; a finished snapshot has no subsequent fixes.
+  state=j.state==="finished"?"paused":j.state;
+  if(j.state==="finished"){
+   finishedAt=j.end;pendingEnd=j.end;gpsHealth="idle";
+   if(!saveRide()){
+    nativeWarning("History save failed; GPS journal retained. Retry Finish.","Falló el guardado; se conservó el registro GPS. Reintenta Finalizar.");render();return false;
+   }
+   if(MoveNative.ack(j.id,JSON.stringify({version:3,summary:nativeStats,decisions:nativeDecisions}))!=="ok"){
+    nativeWarning("Ride saved; raw GPS archive pending. Retry Finish.","Rodada guardada; archivo GPS pendiente. Reintenta Finalizar.");render();return false;
+   }
+   state="finished";pendingEnd=0;nativeId=null;activeRideId=null;
+   protectionNotice("","");$("message").textContent=rideText("Ride saved! Open History to view your route and export GPX.","¡Rodada guardada! Abre Historial para ver tu ruta y exportar GPX.");renderHistory();render();return true;
+  }
+  if(info.health==="storage_error"||info.health==="service_error"){
+   nativeWarning("Native GPS service or storage error. Recording may be incomplete.","Error del servicio GPS o almacenamiento. La grabación puede estar incompleta.");
+  }else protectionNotice("","");
+  if(j.state==="riding"&&(!info.permitted||info.health==="gps_off"||info.health==="idle"||info.health==="service_error"||info.health==="storage_error"||!nativeLatestFix||Date.now()-nativeLatestFix>GPS_FIX_GAP)){
+   // Do not clear last accepted fix while replay is possible. Mark gap by actual GPS timestamps.
+   currentKmh=0;gpsHealth=!info.permitted?"permission":"searching";
+   $("message").textContent=rideText(!info.permitted?"Precise location permission required. Fix when safely stopped.":"Native GPS · waiting for a reliable fix.",!info.permitted?"Se requiere ubicación precisa. Corrige al detenerte.":"GPS nativo · esperando señal precisa.");
+  }
+  else if(j.state==="riding"&&lastFixAt&&Date.now()-lastFixAt<=GPS_FIX_GAP){
+   gpsHealth="tracking";$("accuracy").textContent=Math.round(lastFix.accuracy)+" m";
+   $("message").textContent=moving?rideText("GPS active · Movement detected","GPS activo · Movimiento detectado"):rideText("GPS active · Waiting for movement","GPS activo · Esperando movimiento");
+  }else if(j.state==="riding"){
+   currentKmh=0;gpsHealth="searching";$("accuracy").textContent=rideText("Searching","Buscando");
+   $("message").textContent=rideText("Native GPS · waiting for a reliable fix.","GPS nativo · esperando señal precisa.");
+  }
+  render();return true;
+ }catch(e){nativeWarning("Cannot read the native ride journal. Do not clear app data.","No se puede leer el registro nativo. No borres los datos de la app.");return false;}
+ finally{nativeBusy=false;}
+}
+$("trainLabHome").onclick=()=>{
+ if(rideIsActive()&&!window.confirm(rideText("Ride recording stays active in Android. Open Train Lab?","La grabación sigue activa en Android. ¿Abrir Train Lab?")))return;
+ MoveNative.openTrainLab();
+};
+$("control").onclick=()=>{
+ if(rideIsActive()||!nativeSync())return;
+ if(!MoveNative.permitted()){
+  MoveNative.requestPermission();$("message").textContent=rideText("Allow precise location, then press Start when safely stopped.","Permite ubicación precisa y pulsa Iniciar cuando estés detenido.");return;
+ }
+ const now=Date.now(),id=String(now)+"-"+(globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2));
+ if(MoveNative.start(id,now)!=="ok"){
+  nativeWarning("Could not start native GPS. Check permissions and try again when stopped.","No se pudo iniciar GPS nativo. Revisa permisos y reintenta al detenerte.");
+ }
+ nativeSync();
+};
+$("pause").onclick=()=>{
+ if(!nativeId||pendingEnd||!rideIsActive())return;
+ const next=state==="riding"?"paused":"riding";
+ if(next==="riding"&&!MoveNative.permitted()){MoveNative.requestPermission();return;}
+ if(MoveNative.change(nativeId,next)!=="ok"){nativeWarning("Could not change ride state.","No se pudo cambiar el estado de la rodada.");return;}
+ nativeSync();
+};
+$("finish").onclick=()=>{
+ if(!nativeId)return;
+ if(MoveNative.change(nativeId,"finished")!=="ok"&&!pendingEnd){nativeWarning("Could not stop native recording. Retry Finish.","No se pudo detener la grabación. Reintenta Finalizar.");return;}
+ nativeSync();
+};
+
+setInterval(()=>{
+ const now=Date.now();
+ maintainGPS(now);
+ if(wakeWanted())requestRideWakeLock();
+ $("ridingTime").textContent=fmt(ridingMs);
+ const elapsed=elapsedAt(now);
+ if(rideIsActive())checkpoint();
+ $("elapsedTime").textContent=fmt(elapsed);
+ render();
+ renderGhostPace();
+ if(!$('partner').classList.contains('hidden'))renderGhostRoute();
+},500);
+
+document.querySelectorAll("[data-page]").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll("main section").forEach(
+   s=>s.classList.add("hidden")
+  );
+  $(btn.dataset.page).classList.remove("hidden");
+  if(btn.dataset.page==="history")renderHistory();
+  if(btn.dataset.page==="partner"){renderGhost();loadOptionalMap();}
+  document.querySelectorAll("[data-page]").forEach(
+   b=>b.classList.toggle("active",b===btn)
+  );
+ };
+});
+translateRideStatic();
+translateHistoryStatic();
+translateGhostStatic();
+// Return is currently informational only; translate its existing copy.
+if(MOVE_RIDE_ES){
+ const returnSection=$('return');
+ returnSection.querySelector('h1').textContent='Regresar al origen';
+ returnSection.querySelector('.panel').textContent='La navegación de regreso estará disponible cuando la grabación de rutas sea confiable.';
+}
+if(MOVE_RIDE_ES) $("message").textContent="GPS inactivo. Pulsa Iniciar rodada.";
+nativeSync();
+$("ridingTime").textContent=fmt(ridingMs);
+$("elapsedTime").textContent=fmt(elapsedAt());
+render();
+renderHistory();
+syncGhostTarget();
+renderGhost();
+renderGhostPace();
+renderGhostRoute();
+</script>
+
+<script>
+  if (!window.MoveNative && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"})
+      .then(() => console.log("MOVE service worker registered"))
+      .catch(error => console.error("MOVE service worker error:", error));
+  }
+</script>
+
+
+<div id="moveDeleteDialog" class="move-confirm-backdrop" role="presentation" hidden style="display:none">
+ <div class="move-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="moveDeleteTitle" aria-describedby="moveDeleteMessage">
+  <h2 id="moveDeleteTitle"></h2>
+  <p id="moveDeleteMessage"></p>
+  <div class="move-confirm-actions">
+   <button id="moveDeleteCancel" type="button"></button>
+   <button id="moveDeleteConfirm" class="move-confirm-delete" type="button"></button>
+  </div>
+ </div>
+</div>
+</body>
+</html>
